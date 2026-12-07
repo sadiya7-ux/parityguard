@@ -11,22 +11,96 @@ ParityGuard translates COBOL to Python, runs both versions on the same test inpu
 - Touheed Salim Byakod: Streamlit UI, evidence report
 
 ## Folder map
-- `cobol/` COBOL sources and compiled output
-- `generator/` test input generator
+- `cobol/` unmodified AWS CardDemo COBOL sources, `copybooks/`, `harnesses/`, `reference/` baselines, GnuCOBOL runner (`runner.py`), typed diff (`diff.py`), verifier CLI (`verify.py`), mutant study (`mutants.py`), and oracle risk check (`oracle_risk.py`)
+- `generator/` PIC clause parser (`pic_parser.py`) and deterministic test input generator (`test_generator.py`)
 - `llm/` Gemini prompts and client
 - `pipeline/` repair loop and sandbox
 - `ui/` Streamlit reviewer UI and dashboard
 - `data/` inputs, samples, results
 - `docker/` Dockerfiles
+- `tests/` automated unit and integration tests
 
 ## Setup
-1. Clone the repo, then create a virtual environment: `python -m venv .venv`
-2. Activate it (Git Bash): `source .venv/Scripts/activate`
-3. Install: `python -m pip install -r requirements.txt`
-4. Copy `.env.example` to `.env` and add your own Gemini API key. Never commit `.env`.
+1. Install **Python 3.12+** and **GnuCOBOL 3.2+** (`cobc` on `PATH`).
+2. Clone the repo, then create a virtual environment: `python -m venv .venv`
+3. Activate it (Git Bash): `source .venv/Scripts/activate`
+4. Install: `python -m pip install -r requirements.txt`
+5. Copy `.env.example` to `.env` and add your own Gemini API key. Never commit `.env`.
 
-## How to run
-(To be filled in when the pipeline is ready.)
+## Module Compilation Status (Hour 2 Gate)
+All 3 unmodified AWS CardDemo batch modules compile cleanly in GnuCOBOL 3.2 (`-std=ibm`) using the copybooks in `cobol/copybooks/`:
+- `cobol/CBACT04C.cbl` — Batch interest calculator (**PASS**, compiled as loadable module `-m` driven by `cobol/harnesses/CBACT04C_BATCH.cbl`)
+- `cobol/CBTRN02C.cbl` — Daily transaction validation & posting (**PASS**)
+- `cobol/CBTRN03C.cbl` — Transaction detail report (**PASS**)
+
+## How to run (Oracle, Generator & Verifier)
+Run all commands from the repository root:
+
+1. **Compile all 3 CardDemo modules and harnesses in GnuCOBOL:**
+   ```bash
+   python -m cobol.compiler
+   ```
+2. **Generate deterministic PIC-driven test inputs (500 records/module: 300 `repair`, 200 `heldout`):**
+   ```bash
+   python -m generator.test_generator
+   ```
+   Writes `data/inputs/CBACT04C.jsonl`, `data/inputs/CBTRN02C.jsonl`, and `data/inputs/CBTRN03C.jsonl`.
+3. **Verify any translated Python file against the GnuCOBOL oracle and print field-level diffs:**
+   ```bash
+   python -m cobol.verify CBACT04C cobol/reference/cbact04c_ref.py
+   python -m cobol.verify CBTRN02C cobol/reference/cbtrn02c_ref.py
+   python -m cobol.verify CBTRN03C cobol/reference/cbtrn03c_ref.py
+   ```
+   Pass any candidate Python script (reads `sys.argv[1]` JSONL and prints `{"id": ..., "fields": {...}, "error": null}` lines to stdout) and optionally `--json` or `--diff-out <path>`.
+4. **Run the 20 seeded-fault mutant study (`rounding_mode`, `sign`, `overflow`):**
+   ```bash
+   python -m cobol.mutants
+   ```
+5. **Run the 10 IBM Enterprise COBOL vs GnuCOBOL oracle-risk boundary cases:**
+   ```bash
+   python -m cobol.oracle_risk
+   ```
+6. **Run the full automated verification test suite:**
+   ```bash
+   python -m unittest discover -s tests -v
+   ```
+
+## Module Input/Output Contracts (`CONTRACT.md` compliant)
+All numeric JSON values are strings (never floats).
+- **`CBACT04C`**:
+  - Inputs: `TRAN-CAT-BAL` (`PIC S9(09)V99`), `DIS-INT-RATE` (`PIC S9(04)V99`, `RATE` also accepted by `run_cobol`)
+  - Outputs: `WS-MONTHLY-INT` (`PIC S9(09)V99`)
+- **`CBTRN02C`**:
+  - Inputs: `DALYTRAN-AMT` (`PIC S9(09)V99`), `DALYTRAN-ORIG-TS` (`PIC X(26)`), `ACCT-CURR-BAL` (`PIC S9(10)V99`), `ACCT-CREDIT-LIMIT` (`PIC S9(10)V99`), `ACCT-CURR-CYC-CREDIT` (`PIC S9(10)V99`), `ACCT-CURR-CYC-DEBIT` (`PIC S9(10)V99`), `ACCT-EXPIRAION-DATE` (`PIC X(10)`), `TRAN-CAT-BAL` (`PIC S9(09)V99`), `CARD-EXISTS` (`Y`/`N`), `ACCT-EXISTS` (`Y`/`N`), `TCATBAL-EXISTS` (`Y`/`N`)
+  - Outputs: `WS-VALIDATION-FAIL-REASON` (`PIC 9(04)`), `ACCT-CURR-BAL` (`PIC S9(10)V99`), `ACCT-CURR-CYC-CREDIT` (`PIC S9(10)V99`), `ACCT-CURR-CYC-DEBIT` (`PIC S9(10)V99`), `TRAN-CAT-BAL` (`PIC S9(09)V99`), `RETURN-CODE` (`PIC 9(04)`)
+- **`CBTRN03C`**:
+  - Inputs: `WS-START-DATE` (`PIC X(10)`), `WS-END-DATE` (`PIC X(10)`), `TRAN-AMT-1` (`PIC S9(09)V99`), `TRAN-PROC-TS-1` (`PIC X(26)`), `TRAN-CARD-NUM-1` (`PIC X(16)`), `TRAN-AMT-2` (`PIC S9(09)V99`), `TRAN-PROC-TS-2` (`PIC X(26)`), `TRAN-CARD-NUM-2` (`PIC X(16)`)
+  - Outputs: `DETAIL-COUNT`, `ACCOUNT-TOTAL-COUNT`, `WS-ACCOUNT-TOTAL` (`PIC S9(09)V99`), `WS-PAGE-TOTAL` (`PIC S9(09)V99`), `WS-GRAND-TOTAL` (`PIC S9(09)V99`), `REPT-GRAND-TOTAL` (`PIC +ZZZ,ZZZ,ZZZ.ZZ`)
+
+## Seeded-Fault Mutant Study (`cobol/mutants.py`)
+Verified against GnuCOBOL 3.2 (`-std=ibm`) across all 3 modules (`500` records per module, `300` repair + `200` held-out):
+- **Total caught:** **20 of 20**
+  - `rounding_mode`: **7 of 7** (`ROUND_HALF_UP`, `ROUND_HALF_EVEN`, `ROUND_CEILING`, `ROUND_FLOOR`, `ROUND_UP`, float arithmetic, intermediate division quantization)
+  - `sign`: **6 of 6** (unsigned output, `abs(bal)`, modulo-wrap sign flip on negative overflow, `abs(amt)` debit accumulation, inverted debit subtraction in `WS-TEMP-BAL`, floating sign placement in `PIC +ZZZ,ZZZ,ZZZ.ZZ`)
+  - `overflow`: **7 of 7** (omitted `PIC S9(09)V99` truncation on `WS-MONTHLY-INT`, 8-digit/10-digit wrong PIC width, omitted `WS-TEMP-BAL` truncation, omitted `ACCT-CURR-BAL` truncation, omitted `WS-PAGE-TOTAL`/`WS-GRAND-TOTAL` truncation, 8-digit wrong report total PIC)
+
+## Oracle Risk: IBM Enterprise COBOL vs. GnuCOBOL 3.2 (`cobol/oracle_risk.py`)
+GnuCOBOL is **not** IBM z/OS Enterprise COBOL. We evaluated 10 hand-derived boundary cases (`cobol/harnesses/ORACLE_RISK.cbl`) comparing IBM Enterprise COBOL rules against GnuCOBOL 3.2 (`-std=ibm` and `-std=default`). **6 of 10 agree; 4 disagree honestly under `-std=ibm`:**
+
+| Case | Category | Description | IBM Enterprise COBOL Expected | GnuCOBOL `-std=ibm` Observed | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `OR01` | Rounding | `COMPUTE WS-INT = (15.00 * 6.00) / 1200` (no `ROUNDED`) | `0.07` | `0.07` | **AGREE** |
+| `OR02` | Rounding + Sign | `COMPUTE WS-INT = (-15.00 * 6.00) / 1200` (no `ROUNDED`) | `-0.07` | `-0.07` | **AGREE** |
+| `OR03` | Rounding | `COMPUTE WS-INT ROUNDED = (15.00 * 6.00) / 1200` | `0.08` | `0.08` | **AGREE** |
+| `OR04` | Rounding + Sign | `COMPUTE WS-INT ROUNDED = (-15.00 * 6.00) / 1200` | `-0.08` | `-0.08` | **AGREE** |
+| `OR05` | Overflow | `1234567890.55` into `PIC S9(09)V99` without `ON SIZE ERROR` | `234567890.55` | `234567890.55` | **AGREE** |
+| `OR06` | Size Error | `ON SIZE ERROR` preserves prior target (`12.34`) and sets flag | `12.34\|Y` | `12.34\|Y` | **AGREE** |
+| `OR07` | Compiler Option | `MOVE 12345 TO PIC S9(04) BINARY` (default `TRUNC(STD)`) | `2345` | `12345` (`-std=default` gives `2345`) | **DISAGREE** |
+| `OR08` | `COMP-3` Nibble | Arithmetic on `SPACE`-filled `PIC S9(05) COMP-3` | `S0C7_ABEND` | `+20203\|N` (no abend) | **DISAGREE** |
+| `OR09` | Collation | Alphanumeric `IF 'A' < '1'` (EBCDIC vs. ASCII) | `TRUE` | `FALSE` | **DISAGREE** |
+| `OR10` | Zoned Encoding | Raw `PIC X(11)` bytes for `-0.12` in `PIC S9(09)V99` | `0000000001K` (EBCDIC `0xD2`) | `0000000001r` (ASCII `0x72`) | **DISAGREE** |
+
+**Mitigation notes:** `OR07` (`COMP`/`BINARY` truncation) can be matched to IBM `TRUNC(STD)` using GnuCOBOL `-std=default` or `-fbinary-truncate` (none of the core arithmetic in `CBACT04C`/`CBTRN02C`/`CBTRN03C` overflows `BINARY` fields). `OR08` (`COMP-3` invalid-nibble `S0C7`) and `OR09` (EBCDIC vs. ASCII collation on alphanumeric keys) remain genuine z/OS semantic gaps when validating on an ASCII GnuCOBOL host.
 
 ## Credits
 COBOL sources come from AWS CardDemo (Apache-2.0).
