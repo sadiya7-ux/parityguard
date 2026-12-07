@@ -1,0 +1,17 @@
+{
+  "sample": true,
+  "module": "CBACT04C",
+  "arm": "B",
+  "run": 1,
+  "status": "UNVERIFIED",
+  "reason": "repair_exhausted",
+  "repair_attempts": 0,
+  "repair_set_mismatches": 9,
+  "heldout_mismatches": 6,
+  "seconds": 52.7,
+  "tokens_in": 8100,
+  "tokens_out": 2300,
+  "cost_inr": 0.0,
+  "gemini_calls": 1,
+  "manual_fixes": 2
+}
