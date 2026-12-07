@@ -104,3 +104,55 @@ GnuCOBOL is **not** IBM z/OS Enterprise COBOL. We evaluated 10 hand-derived boun
 
 ## Credits
 COBOL sources come from AWS CardDemo (Apache-2.0).
+
+## AI Layer (Task 3 — `ai_layer/`)
+
+### Architecture
+- **`ai_layer/config.py`**: Single source of truth for model IDs (`MODEL_EXTRACT`, `MODEL_MAIN`), fair generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`), `RUNS_PER_ARM=5`, `CALL_BUDGET=120`, `MAX_REPAIRS=3`, `MAX_RETRIES=4`, `LIMITS`, derived `REQUEST_INTERVAL`, `PROMPT_VERSION`, and `PRICE_TABLE` (estimates).
+- **`ai_layer/schemas.py`**: Pydantic v2 contracts for `ModuleBundle`, `AnalysisJson`, `IOContract`, `RulesFile`, `DiffReport`, and `GenResult`.
+- **`ai_layer/prompt_renderer.py` & `ai_layer/prompts/*.md`**: Strict Markdown templates (`extract.md`, `translate.md`, `repair.md`, `baseline_a.md`, `baseline_b.md`) allowing only the 7 approved placeholders and failing on missing or unresolved tokens.
+- **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on 429/5xx, `MAX_RETRIES=4`, `on_call` hook, `results/ai_layer/call_log.jsonl`) and `FakeGeminiClient` (offline test double).
+- **`ai_layer/extract.py`, `translate.py`, `repair.py`, `baselines.py`**: Arm C (`extract_rules` with citation validation -> `translate` -> bounded `repair` on max 10 grouped repair-set diffs) and single-call Arms A/B.
+- **`ai_layer/guards.py`**: `guard_outgoing_prompt` blocks held-out record IDs and `"split": "heldout"` markers on every outgoing prompt.
+- **`ai_layer/adapter.py`**: Appends the fixed `if __name__ == "__main__":` JSONL CLI wrapper identically across Arms A, B, and C, and wraps `cobol/verify.py:verify_python_file` with `verifier_mode: "real" | "fixture"`.
+- **`ai_layer/budget.py`, `run_arm.py`, `experiments.py`**: Pre-call atomic `budget.json` counter, per-run artifact persistence, `--resume`, `--dry-run`, `--smoke`, and median/(min, max) aggregation.
+- **`llm/gemini_client.py`**: Thin compatibility shim exposing `CONTRACT.md` §5 signatures over `ai_layer/`.
+
+### Setup & Model Pinning
+1. Create a Python 3.12 virtual environment and install AI-layer dependencies:
+   ```bash
+   python3.12 -m venv .venv
+   .venv/bin/pip install -r requirements-dev.txt
+   ```
+2. Set `GEMINI_API_KEY` in `.env` (never commit `.env`; `.gitignore` excludes both `.env` and `results/`).
+3. List available Gemini models and pin `MODEL_EXTRACT` (Flash-Lite) and `MODEL_MAIN` (Flash) in `ai_layer/config.py` (or via `PARITYGUARD_MODEL_EXTRACT` / `PARITYGUARD_MODEL_MAIN`) and update `LIMITS` RPM/RPD from Google AI Studio:
+   ```bash
+   .venv/bin/python scripts/list_models.py
+   ```
+
+### Running Experiments
+- **Offline dry-run** (no API key required; writes only to `results/ai_layer_dryrun/` with `DRY_RUN: true`):
+  ```bash
+  .venv/bin/python -m ai_layer.experiments --input tests/fixtures/ROUNDTEST.cbl --arm ALL --runs 1 --dry-run
+  ```
+- **Single-call smoke check** (1 real call: Arm A, 1 module, 1 run; requires typed `SMOKE` confirmation):
+  ```bash
+  .venv/bin/python -m ai_layer.experiments --input cobol/CBACT04C.cbl --module CBACT04C --arm A --runs 1 --smoke
+  ```
+- **Full run & two-day resume** (sleeps `REQUEST_INTERVAL` between calls; skips `PARITY`/`MISMATCH`/`EXEC_ERROR`/`UNVERIFIED`/`UNSUPPORTED`, reruns `API_ERROR`/`BUDGET_STOP`):
+  ```bash
+  .venv/bin/python -m ai_layer.experiments --input cobol/ --all --arm ALL --runs 5 --yes
+  .venv/bin/python -m ai_layer.experiments --input cobol/ --all --arm ALL --runs 5 --resume --yes
+  ```
+
+### Budget, Results Layout, Statuses & `verifier_mode`
+- **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves each call in `results/ai_layer/budget.json` before calling Gemini and raises `BudgetExceeded` on overspend. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
+- **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/` stores `prompt_<step>.txt`, `response_<step>.json`, `code_v<k>.py`, `rules.json`, `diff_v<k>.json`, and `run_meta.json`. Module and overall reports are written to `summary.json` and `summary.md`.
+- **Statuses**: `PARITY`, `MISMATCH`, `EXEC_ERROR`, `API_ERROR`, `BUDGET_STOP`, `UNSUPPORTED`, `UNVERIFIED`.
+- **`verifier_mode`**: `"real"` when verified against `cobol/verify.py` (`PARITY` is only granted in `"real"` mode); `"fixture"` when falling back to fixture reports (recorded as `UNVERIFIED`, never `PARITY`).
+
+### Known Limitations
+- Shared ingestion (`cobc -E` copybook expansion, `analysis.json`, `io_contract.json`, `source_line_map`) is not yet built; `ai_layer/experiments.py` currently uses mock bundles from `tests/fixtures/mock_bundles.py`.
+- Real GnuCOBOL verification (`cobol/verify.py`) currently supports only the 3 CardDemo modules (`CBACT04C`, `CBTRN02C`, `CBTRN03C`) and requires `cobc` on `PATH`.
+- MVP enforces `MAX_INPUT_TOKENS` via `BUDGET_STOP` without paragraph-level chunking.
+
