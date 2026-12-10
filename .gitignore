@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ParityGuard generated binaries, work artifacts, and ISAM files
+data/work/
+cobol/bin/
+results/
+*.exe
+*.dll
+*.so
+*.o
+*.dat
+*.idx

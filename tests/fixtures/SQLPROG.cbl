@@ -1,0 +1,13 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SQLPROG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-EMP-ID          PIC 9(06).
+       01  WS-EMP-SALARY      PIC S9(07)V99.
+       PROCEDURE DIVISION.
+       0000-FETCH.
+           EXEC SQL
+               SELECT SALARY INTO :WS-EMP-SALARY
+               FROM EMPLOYEES WHERE EMP_ID = :WS-EMP-ID
+           END-EXEC.
+           GOBACK.
