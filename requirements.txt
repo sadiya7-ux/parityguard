@@ -3,3 +3,4 @@ google-genai
 streamlit
 pandas
 plotly
+reportlab
