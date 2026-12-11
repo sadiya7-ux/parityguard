@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import statistics
 import tempfile
@@ -49,6 +50,17 @@ def median_min_max(values: list[float | int]) -> dict[str, float]:
     }
 
 
+def _collect_cbl_files(root: Path, *, recursive: bool) -> list[Path]:
+    """Collect unique .cbl files under `root`, deduplicated by normalized case-insensitive path."""
+    candidates = root.rglob("*") if recursive else root.iterdir()
+    by_key: dict[str, Path] = {}
+    for path in candidates:
+        if path.is_file() and path.suffix.lower() == ".cbl":
+            key = os.path.normpath(str(path.resolve())).casefold()
+            by_key.setdefault(key, path)
+    return sorted(by_key.values(), key=lambda p: (str(p).casefold(), str(p)))
+
+
 def _discover_bundles_from_input(
     input_path: Path,
     module_filter: str | None = None,
@@ -73,13 +85,13 @@ def _discover_bundles_from_input(
         tmp_dir = Path(tempfile.mkdtemp(prefix="pg_zip_"))
         with zipfile.ZipFile(input_path, "r") as zf:
             zf.extractall(tmp_dir)
-        cbl_files = sorted(tmp_dir.rglob("*.cbl")) + sorted(tmp_dir.rglob("*.CBL"))
+        cbl_files = _collect_cbl_files(tmp_dir, recursive=True)
         extra_copybook_dirs.insert(0, tmp_dir)
     elif input_path.is_file():
         cbl_files = [input_path]
         extra_copybook_dirs.insert(0, input_path.parent)
     elif input_path.is_dir():
-        cbl_files = sorted(input_path.glob("*.cbl")) + sorted(input_path.glob("*.CBL"))
+        cbl_files = _collect_cbl_files(input_path, recursive=False)
         extra_copybook_dirs.insert(0, input_path)
     else:
         raise FileNotFoundError(f"Input path does not exist: {input_path}")

@@ -343,3 +343,45 @@ def test_zip_upload_fixture_discovery(tmp_path: Path) -> None:
     )
     assert summary["arms"]["A"]["total_runs"] == 1
     assert (tmp_path / "zip_out" / "COPYPROG" / "summary.json").exists()
+
+
+def test_zip_discovery_deduplicates_case_insensitive_paths(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Regression: one physical .cbl fixture produces exactly one bundle and one run even if rglob yields case duplicates."""
+    from ai_layer.experiments import _collect_cbl_files, _discover_bundles_from_input
+
+    zip_path = FIXTURES_DIR / "bundle_sample.zip"
+    orig_rglob = Path.rglob
+
+    def _windows_like_rglob(self: Path, pattern: str):
+        # Simulate Windows case-insensitive rglob returning the same physical file twice
+        items = list(orig_rglob(self, pattern))
+        if pattern == "*":
+            return items + [Path(str(p).replace("COPYPROG.cbl", "copyprog.cbl")) if p.name == "COPYPROG.cbl" else p for p in items]
+        return items
+
+    monkeypatch.setattr(Path, "rglob", _windows_like_rglob)
+    collected = _collect_cbl_files(FIXTURES_DIR, recursive=True)
+    copyprog_hits = [p for p in collected if p.stem.upper() == "COPYPROG"]
+    assert len(copyprog_hits) == 1
+
+    bundles = _discover_bundles_from_input(zip_path)
+    assert len(bundles) == 1
+
+    client = FakeGeminiClient(
+        responses=["def run(inputs): return {'CPY-LINE-TOTAL': '10.00'}"],
+        log_path=tmp_path / "dedup_calls.jsonl",
+    )
+    summary = run_experiments(
+        zip_path,
+        arm="A",
+        runs=1,
+        dry_run=True,
+        client=client,
+        output_root=tmp_path / "dedup_out",
+        allow_empty_heldout_for_tests=True,
+    )
+    assert summary["arms"]["A"]["total_runs"] == 1
+    assert len(client.calls) == 1
