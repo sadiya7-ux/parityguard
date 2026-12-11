@@ -8,7 +8,7 @@ ParityGuard translates COBOL to Python, runs both versions on the same test inpu
 - Sadiya: pipeline, Docker, integration
 - Tanu Shree: GnuCOBOL runner, typed diff, seeded-fault tests
 - Arbaaz Ahmed: Gemini prompts, baselines A and B
-- Touheed Salim Byakod: Streamlit UI, evidence report
+- - Tauheed Salim Byakod: Streamlit UI, evidence report
 
 ## Folder map
 - `cobol/` unmodified AWS CardDemo COBOL sources, `copybooks/`, `harnesses/`, `reference/` baselines, GnuCOBOL runner (`runner.py`), typed diff (`diff.py`), verifier CLI (`verify.py`), mutant study (`mutants.py`), and oracle risk check (`oracle_risk.py`)
