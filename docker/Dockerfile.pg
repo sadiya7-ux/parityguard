@@ -1,0 +1,22 @@
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates curl xz-utils \
+      libgmp-dev libdb-dev libncurses-dev libxml2-dev libjson-c-dev \
+      python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG GNUCOBOL_VERSION=3.2
+RUN curl -fsSL "https://ftpmirror.gnu.org/gnu/gnucobol/gnucobol-${GNUCOBOL_VERSION}.tar.xz" -o /tmp/gc.tar.xz \
+    && tar -xf /tmp/gc.tar.xz -C /tmp \
+    && cd "/tmp/gnucobol-${GNUCOBOL_VERSION}" \
+    && ./configure --prefix=/usr/local \
+    && make -j"$(nproc)" \
+    && make install \
+    && ldconfig \
+    && rm -rf /tmp/gc.tar.xz "/tmp/gnucobol-${GNUCOBOL_VERSION}"
+
+ENV PYTHONDONTWRITEBYTECODE=1 HOME=/tmp
+USER ubuntu
+WORKDIR /app
