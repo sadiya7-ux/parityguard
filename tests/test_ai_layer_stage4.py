@@ -83,7 +83,16 @@ def test_real_verifier_with_carddemo_reference_and_broken_diff(tmp_path: Path) -
         responses=[rules_json, broken_code, ref_code],
         log_path=tmp_path / "real_verify_calls.jsonl",
     )
-    meta = run_arm(bundle, "C", 1, client, output_root=tmp_path / "out")
+    real_inputs = REPO_ROOT / "data" / "inputs" / "CBACT04C.jsonl"
+    heldout_ids = load_heldout_ids_from_jsonl(real_inputs)
+    meta = run_arm(
+        bundle,
+        "C",
+        1,
+        client,
+        output_root=tmp_path / "out",
+        heldout_ids=heldout_ids,
+    )
     assert meta["verifier_mode"] == "real"
     assert meta["status"] == "PARITY"
     assert meta["repair_attempts"] == 1

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,11 +30,19 @@ def run_python_candidate(
         return False, f"Python file not found: {py_file}"
 
     try:
+        env = os.environ.copy()
+        existing_pythonpath = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = (
+            f"{REPO_ROOT}{os.pathsep}{existing_pythonpath}"
+            if existing_pythonpath
+            else str(REPO_ROOT)
+        )
         proc = subprocess.run(
             [sys.executable, str(py_p), str(inputs_path)],
             capture_output=True,
             text=True,
             timeout=timeout_s,
+            env=env,
         )
     except subprocess.TimeoutExpired:
         return False, f"timeout after {timeout_s}s"
