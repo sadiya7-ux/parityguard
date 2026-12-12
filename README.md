@@ -151,7 +151,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
 
 ### Budget, Results Layout, Statuses & `verifier_mode`
 - **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves only real Gemini calls in `results/ai_layer/budget.json` and enforces per-model daily RPD. Fake/fixture calls do not consume the real-call budget. A daily-quota 429 stops the experiment and persists a `BUDGET_STOP` run for `--resume`. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
-- **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/` stores `prompt_<step>.txt`, `response_<step>.json`, `code_v<k>.py`, `rules.json`, `diff_v<k>.json`, and `run_meta.json`. Module and overall reports are written to `summary.json` and `summary.md`.
+- **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/<prompt_version>/` stores one JSON prompt/response audit per generation attempt (with SHA-256 hashes), Arm C candidate snapshots and repair-split mismatch counts, verifier reports, and `run_meta.json`. `data/results/<module>_<arm>_<prompt_version>_run<n>.json` labels each summary by prompt version and preserves older-version results. Module and overall reports are written to `summary.json` and `summary.md`.
 - **Statuses**: `PARITY`, `MISMATCH`, `EXEC_ERROR`, `API_ERROR`, `BUDGET_STOP`, `UNSUPPORTED`, `UNVERIFIED`.
 - **`verifier_mode`**: `"real"` when verified against `cobol/verify.py` (`PARITY` is only granted in `"real"` mode); `"fixture"` when falling back to fixture reports (recorded as `UNVERIFIED`, never `PARITY`).
 

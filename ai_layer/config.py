@@ -50,7 +50,7 @@ def get_request_interval(model: str) -> float:
 
 
 REQUEST_INTERVAL: float = get_request_interval(MODEL_MAIN)
-PROMPT_VERSION: str = "v1.0.0"
+PROMPT_VERSION: str = "v2"
 
 # Estimated pricing in INR per 1M tokens (estimates only; update from AI Studio billing).
 PRICE_TABLE: dict[str, dict[str, float]] = {

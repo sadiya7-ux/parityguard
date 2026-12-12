@@ -19,6 +19,7 @@ from ai_layer.config import (
     LIMITS,
     MODEL_EXTRACT,
     MODEL_MAIN,
+    PROMPT_VERSION,
     REPO_ROOT,
     REQUEST_INTERVAL,
     RESULTS_DIR,
@@ -28,7 +29,11 @@ from ai_layer.config import (
     validate_model_id,
 )
 from ai_layer.gemini_client import FakeGeminiClient, GeminiClient, estimate_cost_inr
-from ai_layer.guards import load_heldout_ids_from_jsonl
+from ai_layer.guards import (
+    HeldOutPromptData,
+    load_heldout_ids_from_jsonl,
+    load_heldout_prompt_data,
+)
 from ai_layer.run_arm import RESULTS_DIR_DRYRUN, run_arm
 from ai_layer.schemas import ArmName, DiffReport, ModuleBundle
 
@@ -303,13 +308,32 @@ def run_experiments(
         heldout_ids = load_heldout_ids_from_jsonl(
             REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl",
             allow_empty_for_tests=allow_empty_heldout_for_tests,
-        )
+        ) if (REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl").is_file() else []
+        heldout_prompt_data: HeldOutPromptData | None = None
+        heldout_output_path: str | None = None
+        inputs_path = REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl"
+        if inputs_path.is_file():
+            from cobol.runner import run_cobol
+            from cobol.schemas import SUPPORTED_MODULES
+
+            if bundle.module_name in SUPPORTED_MODULES:
+                heldout_output_path = run_cobol(
+                    bundle.module_name, str(inputs_path.relative_to(REPO_ROOT))
+                )
+                heldout_prompt_data = load_heldout_prompt_data(
+                    inputs_path, REPO_ROOT / heldout_output_path
+                )
+                heldout_ids = list(heldout_prompt_data.ids)
+            elif not allow_empty_heldout_for_tests:
+                raise ValueError(
+                    f"No COBOL output source available for held-out prompt guard: {bundle.module_name}"
+                )
         module_metas: list[dict[str, Any]] = []
         for arm_name in arms:
             if daily_quota_stop:
                 break
             for run_idx in range(1, runs + 1):
-                run_dir = base_dir / bundle.module_name / arm_name / f"run_{run_idx}"
+                run_dir = base_dir / bundle.module_name / arm_name / f"run_{run_idx}" / PROMPT_VERSION
                 skipped = _should_skip_resume(run_dir, resume=resume, force=force)
                 if skipped is not None:
                     module_metas.append(skipped)
@@ -328,6 +352,8 @@ def run_experiments(
                     hint_file=hint_file,
                     sleep_fn=active_sleep,
                     heldout_ids=heldout_ids,
+                    heldout_prompt_data=heldout_prompt_data,
+                    heldout_cobol_output_path=heldout_output_path,
                     allow_empty_heldout_for_tests=allow_empty_heldout_for_tests,
                 )
                 module_metas.append(meta)

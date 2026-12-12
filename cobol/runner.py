@@ -237,11 +237,12 @@ def _run_batch(module: str, harness_exe: Path, cases: list[dict]) -> list[dict]:
     return _run_batch(module, harness_exe, cases[:mid]) + _run_batch(module, harness_exe, cases[mid:])
 
 
-def run_cobol(module: str, inputs_path: str) -> str:
-    """Run GnuCOBOL oracle for `module` on `inputs_path` JSONL and write data/work/<MODULE>_cobol_out.jsonl.
-
-    Matches CONTRACT.md signature: run_cobol(module: str, inputs_path: str) -> str.
-    """
+def run_cobol(
+    module: str,
+    inputs_path: str,
+    output_path: str | Path | None = None,
+) -> str:
+    """Run the GnuCOBOL oracle and write JSONL to the chosen path or the default work path."""
     mod = module.strip().upper()
     get_module_spec(mod)
     compiled = compile_module(mod)
@@ -250,8 +251,8 @@ def run_cobol(module: str, inputs_path: str) -> str:
     in_path = Path(inputs_path)
     cases = _load_inputs(in_path)
 
-    WORK_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = WORK_DIR / f"{mod}_cobol_out.jsonl"
+    out_path = Path(output_path) if output_path is not None else WORK_DIR / f"{mod}_cobol_out.jsonl"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Use sequential indices 1..N internally inside batch harness while preserving real record id
     # Note: for CBACT04C and CBTRN02C, harness stores IN-ID and maps by loop index 1..WS-COUNT,

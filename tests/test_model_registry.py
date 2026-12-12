@@ -50,5 +50,7 @@ def test_missing_pinned_model_fails_before_generation(
                 module="CBACT04C",
                 run_idx=1,
                 step="translate",
+                audit_dir=tmp_path / "audit",
+                pre_call_guard=lambda _: None,
             )
         generation.assert_not_called()

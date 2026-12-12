@@ -28,12 +28,13 @@ Files: `data/work/<MODULE>_cobol_out.jsonl` and `data/work/<MODULE>_python_out.j
 {"module": "CBACT04C", "id": 17, "field": "WS-MONTHLY-INT", "cobol": "0.07", "python": "0.08", "match": false}
 ```
 
-## 4. Run summary: `data/results/<MODULE>_<ARM>_run<N>.json` (written by Sadiya's pipeline)
+## 4. Run summary: `data/results/<MODULE>_<ARM>_<PROMPT_VERSION>_run<N>.json` (written by Sadiya's pipeline)
 ```json
 {
   "module": "CBACT04C",
   "arm": "C",
   "run": 1,
+  "prompt_version": "v2",
   "status": "VERIFIED",
   "reason": "heldout_pass",
   "dry_run": false,
@@ -63,6 +64,7 @@ Allowed values:
 - `status`: `"VERIFIED"`, `"UNVERIFIED"`, `"DRY_RUN_PARITY"`, `"DRY_RUN_UNVERIFIED"`, `"API_ERROR"`, `"BUDGET_STOP"`, `"EXEC_ERROR"` or `"UNSUPPORTED"`
 - `dry_run`: `true` for fake-client or fixture runs; `false` only for real Gemini runs
 - `client`: `"fake"` or `"gemini"`
+- `prompt_version`: prompt/template version used for the run; included in result filenames
 - `model_id`: Gemini model ID, or `""` for dry-run/fixture runs
 - `verifier_mode`: `"real"` or `"fixture"`
 - `reason`: `heldout_pass`, `repair_exhausted`, `heldout_fail`, `compile_error`, `api_error`, `budget_stop`, `daily_quota_exceeded` or `unsupported`
@@ -76,7 +78,8 @@ Arbaaz, `llm/gemini_client.py`:
 
 Tanu, `generator/` and `cobol/`:
 - `generate_inputs(module: str) -> str` (writes `data/inputs/<MODULE>.jsonl`, returns the path)
-- `run_cobol(module: str, inputs_path: str) -> str` (returns the output path)
+- `run_cobol(module: str, inputs_path: str, output_path: str | Path | None = None) -> str`
+  (returns the output path; defaults to `data/work/<MODULE>_cobol_out.jsonl`)
 - `diff_outputs(cobol_out: str, python_out: str) -> list[dict]` (diff rows)
 
 Sadiya, `pipeline/`:
@@ -86,3 +89,10 @@ Touheed, `ui/`: reads **only** `data/results/*.json` (and `data/samples/*` for f
 
 ## 6. Held-out rule (our key claim)
 Gemini sees only `split = "repair"` records and their diffs. **Held-out records and their COBOL outputs must never be sent to Gemini.**
+
+Before every generation attempt, including retries, the outgoing prompt is checked for held-out
+record IDs, input values, and COBOL outputs. A failed check blocks the call. Each prompt version
+has an isolated run directory under `results/ai_layer/<MODULE>/<ARM>/run_<N>/<PROMPT_VERSION>/`;
+`calls/` stores one JSON audit record per generation attempt with prompt/response text and SHA-256
+hashes. Arm C verifies repair-split records after each candidate and performs the held-out
+verification only once, on the final candidate.

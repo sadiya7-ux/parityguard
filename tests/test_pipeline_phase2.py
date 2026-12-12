@@ -60,6 +60,9 @@ class PipelinePhase2Tests(unittest.TestCase):
                 responses=[rules, ref_code],
                 log_path=temp_root / "fake_calls.jsonl",
             )
+            legacy_path = temp_root / "results" / "CBACT04C_C_run1.json"
+            legacy_path.parent.mkdir(parents=True, exist_ok=True)
+            legacy_path.write_text('{"prompt_version":"v1"}\n', encoding="utf-8")
             result = run_pipeline(
                 REPO_ROOT / "cobol" / "CBACT04C.cbl",
                 arm="C",
@@ -75,12 +78,14 @@ class PipelinePhase2Tests(unittest.TestCase):
             self.assertNotEqual(result["status"], "VERIFIED")
             self.assertGreater(result["tokens_in"], 0)
             self.assertEqual(result["gemini_calls"], 0)
-            path = temp_root / "results" / "CBACT04C_C_run1.json"
+            path = temp_root / "results" / "CBACT04C_C_v2_run1.json"
             self.assertTrue(path.is_file())
             saved = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(saved["module"], "CBACT04C")
             self.assertEqual(saved["status"], result["status"])
+            self.assertEqual(saved["prompt_version"], "v2")
             self.assertEqual(saved["field_diffs"], result["field_diffs"])
+            self.assertEqual(json.loads(legacy_path.read_text(encoding="utf-8"))["prompt_version"], "v1")
 
     def test_run_eval_live_passes_run_call_cap(self) -> None:
         import run_eval

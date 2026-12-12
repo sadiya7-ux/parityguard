@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ai_layer.config import PROMPT_VERSION, RESULTS_DIR
+from ai_layer.guards import load_heldout_prompt_data
 from cobol.diff import diff_outputs, split_diff_summary
 from cobol.runner import run_cobol
 from cobol.schemas import REPO_ROOT, SUPPORTED_MODULES
@@ -28,6 +30,7 @@ class Orchestrator:
         *,
         client: Any = None,
         candidate: str | Path | None = None,
+        ai_layer_results_dir: str | Path | None = None,
     ) -> dict[str, Any]:
         return run_pipeline(
             cbl_path,
@@ -35,6 +38,7 @@ class Orchestrator:
             run=run,
             client=client,
             candidate=candidate,
+            ai_layer_results_dir=ai_layer_results_dir,
         )
 
 
@@ -85,6 +89,31 @@ def _reference_candidate(module: str) -> Path:
     return path
 
 
+def _read_final_diff(run_dir: Path) -> dict[str, Any] | None:
+    diff_path = run_dir / "diff_final.json"
+    if not diff_path.is_file():
+        return None
+    return json.loads(diff_path.read_text(encoding="utf-8"))
+
+
+def _copy_candidate(
+    run_dir: Path,
+    module: str,
+    arm: str,
+    work_dir: str | Path | None,
+) -> Path | None:
+    source = run_dir / "code_final.py"
+    if not source.is_file():
+        source = run_dir / "code_v1.py"
+    if not source.is_file():
+        return None
+    candidate_dir = Path(work_dir) if work_dir is not None else REPO_ROOT / "data" / "work"
+    candidate_dir.mkdir(parents=True, exist_ok=True)
+    candidate_path = candidate_dir / f"{module}_{arm}_candidate.py"
+    candidate_path.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    return candidate_path
+
+
 def run_pipeline(
     cbl_path: str | Path,
     arm: str = "C",
@@ -95,6 +124,7 @@ def run_pipeline(
     budget_tracker: BudgetTracker | None = None,
     results_dir: str | Path | None = None,
     work_dir: str | Path | None = None,
+    ai_layer_results_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run COBOL and a Python candidate, producing one CONTRACT.md summary."""
     from ai_layer.gemini_client import FakeGeminiClient
@@ -133,48 +163,59 @@ def run_pipeline(
 
         bundle = build_real_module_bundle(path)
         heldout_ids = load_heldout_ids_from_jsonl(inputs)
-        with tempfile.TemporaryDirectory(prefix="pg-orchestrator-") as tmp:
-            run_meta = run_arm(
+        heldout_prompt_data = load_heldout_prompt_data(
+            inputs,
+            (REPO_ROOT / cobol_out) if not Path(cobol_out).is_absolute() else cobol_out,
+        )
+        artifact_root = (
+            Path(ai_layer_results_dir)
+            if ai_layer_results_dir is not None
+            else (RESULTS_DIR if client_kind == "gemini" else None)
+        )
+
+        def execute_arm(output_root: Path) -> dict[str, Any]:
+            return run_arm(
                 bundle,
                 arm_name,
                 int(run),
                 client,
-                output_root=Path(tmp),
+                output_root=output_root,
                 budget_tracker=budget_tracker,
                 dry_run=dry_run,
                 heldout_ids=heldout_ids,
+                heldout_prompt_data=heldout_prompt_data,
+                heldout_cobol_output_path=cobol_out,
             )
-            gemini_calls = int(run_meta.get("gemini_calls", 0))
-            verifier_mode = str(run_meta.get("verifier_mode", "fixture"))
-            model_ids = run_meta.get("model_ids") or {}
-            model_id = str(model_ids.get("main", ""))
-            run_dir = Path(tmp) / module / arm_name / f"run_{int(run)}"
-            diff_files = sorted(
-                run_dir.glob("diff_v*.json"),
-                key=lambda p: int(p.stem.removeprefix("diff_v")),
-            )
-            if diff_files:
-                diff_data = json.loads(diff_files[-1].read_text(encoding="utf-8"))
-                field_diffs = {
-                    key: int(diff_data.get(key, 0))
-                    for key in (
-                        "total_fields_checked",
-                        "field_mismatches",
-                        "repair_field_mismatches",
-                        "heldout_field_mismatches",
-                    )
-                }
-            code_files = sorted(
-                run_dir.glob("code_v*.py"),
-                key=lambda p: p.name,
-            )
-            if not code_files:
-                py_candidate = _reference_candidate(module)
-            else:
-                candidate_dir = Path(work_dir) if work_dir is not None else REPO_ROOT / "data" / "work"
-                candidate_dir.mkdir(parents=True, exist_ok=True)
-                py_candidate = candidate_dir / f"{module}_{arm_name}_candidate.py"
-                py_candidate.write_text(code_files[-1].read_text(encoding="utf-8"), encoding="utf-8")
+
+        if artifact_root is None:
+            with tempfile.TemporaryDirectory(prefix="pg-orchestrator-") as tmp:
+                run_meta = execute_arm(Path(tmp))
+                run_dir = Path(tmp) / module / arm_name / f"run_{int(run)}" / PROMPT_VERSION
+                diff_data = _read_final_diff(run_dir)
+                py_candidate = _copy_candidate(run_dir, module, arm_name, work_dir)
+                candidate_persisted = py_candidate is not None
+        else:
+            run_meta = execute_arm(artifact_root)
+            run_dir = artifact_root / module / arm_name / f"run_{int(run)}" / PROMPT_VERSION
+            diff_data = _read_final_diff(run_dir)
+            py_candidate = _copy_candidate(run_dir, module, arm_name, work_dir)
+            candidate_persisted = py_candidate is not None
+        gemini_calls = int(run_meta.get("gemini_calls", 0))
+        verifier_mode = str(run_meta.get("verifier_mode", "fixture"))
+        model_ids = run_meta.get("model_ids") or {}
+        model_id = str(model_ids.get("main", ""))
+        if not candidate_persisted:
+            py_candidate = _reference_candidate(module)
+        if diff_data is not None:
+            field_diffs = {
+                key: int(diff_data.get(key, 0))
+                for key in (
+                    "total_fields_checked",
+                    "field_mismatches",
+                    "repair_field_mismatches",
+                    "heldout_field_mismatches",
+                )
+            }
     else:
         py_candidate = Path(candidate) if candidate is not None else _reference_candidate(module)
     if not py_candidate.is_absolute():
@@ -197,6 +238,30 @@ def run_pipeline(
             "repair_field_mismatches": 0,
             "heldout_field_mismatches": 0,
         }
+    elif run_meta is not None:
+        if diff_data is None:
+            execution_ok = False
+            execution_error = f"Missing final verifier report for prompt version {PROMPT_VERSION}"
+            summary = {
+                "parity": False,
+                "total_fields_checked": 0,
+                "field_mismatches": 0,
+                "repair_field_mismatches": 0,
+                "heldout_field_mismatches": 0,
+            }
+        else:
+            execution_ok = bool(diff_data.get("execution_ok", True))
+            execution_error = diff_data.get("execution_error")
+            summary = {
+                key: int(diff_data.get(key, 0))
+                for key in (
+                    "total_fields_checked",
+                    "field_mismatches",
+                    "repair_field_mismatches",
+                    "heldout_field_mismatches",
+                )
+            }
+            summary["parity"] = bool(diff_data.get("parity", False))
     else:
         work_root = Path(work_dir) if work_dir is not None else REPO_ROOT / "data" / "work"
         work_root.mkdir(parents=True, exist_ok=True)
@@ -239,6 +304,7 @@ def run_pipeline(
         "client": client_kind,
         "model_id": model_id,
         "verifier_mode": verifier_mode,
+        "prompt_version": str((run_meta or {}).get("prompt_version", "none")),
         "repair_attempts": int((run_meta or {}).get("repair_attempts", 0)),
         "repair_set_mismatches": int(summary.get("repair_field_mismatches", 0)),
         "heldout_mismatches": int(summary.get("heldout_field_mismatches", 0)),
@@ -261,7 +327,8 @@ def run_pipeline(
 
     result_dir = Path(results_dir) if results_dir is not None else REPO_ROOT / "data" / "results"
     result_dir.mkdir(parents=True, exist_ok=True)
-    result_path = result_dir / f"{module}_{arm_name}_run{int(run)}.json"
+    result_prompt_version = str(result["prompt_version"])
+    result_path = result_dir / f"{module}_{arm_name}_{result_prompt_version}_run{int(run)}.json"
     result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
