@@ -1,0 +1,28 @@
+{
+  "module": "CBACT04C",
+  "arm": "C",
+  "run": 5,
+  "status": "VERIFIED",
+  "reason": "heldout_pass",
+  "dry_run": false,
+  "client": "gemini",
+  "model_id": "gemini-3.5-flash-lite",
+  "verifier_mode": "real",
+  "prompt_version": "v2",
+  "repair_attempts": 1,
+  "repair_set_mismatches": 0,
+  "heldout_mismatches": 0,
+  "field_diffs": {
+    "total_fields_checked": 500,
+    "field_mismatches": 0,
+    "repair_field_mismatches": 0,
+    "heldout_field_mismatches": 0
+  },
+  "seconds": 45.5031,
+  "model_time_s": 45.4002,
+  "tokens_in": 72962,
+  "tokens_out": 2503,
+  "cost_inr": 0.539332,
+  "gemini_calls": 3,
+  "manual_fixes": 0
+}

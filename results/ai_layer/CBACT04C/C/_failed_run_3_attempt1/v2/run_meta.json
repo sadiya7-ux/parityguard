@@ -1,0 +1,38 @@
+{
+  "DRY_RUN": false,
+  "module": "CBACT04C",
+  "arm": "C",
+  "run_idx": 3,
+  "model_ids": {
+    "main": "gemini-3.5-flash-lite",
+    "extract": "gemini-3.5-flash-lite"
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "max_output_tokens": 8192,
+  "prompt_version": "v2",
+  "result_dir": "/home/sadiya/parityguard/results/ai_layer/CBACT04C/C/run_3/v2",
+  "tokens_in": 22833,
+  "tokens_out": 5949,
+  "tokens_total": 28782,
+  "gemini_calls": 1,
+  "cost_inr": 0.303088,
+  "wall_time_s": 15.2741,
+  "repair_attempts": 0,
+  "repair_set_mismatches": 0,
+  "invalid_citations": 0,
+  "hint_usage": {
+    "enabled": false,
+    "hint_file": null,
+    "applied": false
+  },
+  "verifier_mode": "none",
+  "status": "API_ERROR",
+  "failure_details": {
+    "error_type": "ValidationError",
+    "message": "1 validation error for RulesFile\n  Invalid JSON: trailing characters at line 417 column 1 [type=json_invalid, input_value='{\\n  \"module_name\": \"CBA...  ]\\n    }\\n  ]\\n}\\n```', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/sadiya/parityguard/ai_layer/run_arm.py\", line 378, in run_arm\n    rules_file, _ = extract_rules(\n                    ~~~~~~~~~~~~~^\n        bundle,\n        ^^^^^^^\n    ...<3 lines>...\n        allow_empty_heldout_for_tests=allow_empty_heldout_for_tests,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/sadiya/parityguard/ai_layer/extract.py\", line 146, in extract_rules\n    parsed = RulesFile.model_validate_json(cleaned_json)\n  File \"/home/sadiya/.local/lib/python3.14/site-packages/pydantic/main.py\", line 847, in model_validate_json\n    return cls.__pydantic_validator__.validate_json(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 1 validation error for RulesFile\n  Invalid JSON: trailing characters at line 417 column 1 [type=json_invalid, input_value='{\\n  \"module_name\": \"CBA...  ]\\n    }\\n  ]\\n}\\n```', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid\n"
+  },
+  "warnings": [],
+  "unsupported_reasons": []
+}

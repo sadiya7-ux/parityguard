@@ -1,0 +1,42 @@
+{
+  "DRY_RUN": false,
+  "call_budget": 120,
+  "used_calls": 3,
+  "daily_rpd_limits": {
+    "gemini-2.5-flash-lite": 50,
+    "gemini-2.5-flash": 20
+  },
+  "updated_at": "2026-12-12T08:15:04.639461+00:00",
+  "history": [
+    {
+      "call_num": 1,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-2.5-flash",
+      "quota_date": "2026-12-11",
+      "timestamp": "2026-12-12T07:58:42.456910+00:00"
+    },
+    {
+      "call_num": 2,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:13:14.274649+00:00"
+    },
+    {
+      "call_num": 3,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:15:04.639461+00:00"
+    }
+  ]
+}

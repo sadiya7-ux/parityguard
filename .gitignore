@@ -225,7 +225,8 @@ __marimo__/
 # ParityGuard generated binaries, work artifacts, and ISAM files
 data/work/
 cobol/bin/
-results/
+results/*
+!results/ai_layer/
 *.exe
 *.dll
 *.so

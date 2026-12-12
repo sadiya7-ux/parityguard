@@ -1,0 +1,392 @@
+{
+  "module": "CBACT04C",
+  "prompt_version": "v2",
+  "model_id": "gemini-3.5-flash-lite",
+  "dry_run": false,
+  "status": "STOPPED_AFTER_UNEXPECTED_ERROR",
+  "stop_reason": {
+    "arm": "C",
+    "run": 3,
+    "status": "API_ERROR",
+    "error_type": "ValidationError",
+    "detail": "Extraction response was invalid JSON (trailing characters at line 417, column 1)."
+  },
+  "run_plan": {
+    "A": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "B": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "C": [
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "arms": {
+    "A": {
+      "runs": [
+        {
+          "run": 1,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 2,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 3,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 4,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 5,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        }
+      ],
+      "metric_basis": "Completed runs requested in this batch; preserved C run 1 is excluded.",
+      "metrics": {
+        "parity": {
+          "count": 0,
+          "median": null,
+          "range": null,
+          "rate": null
+        },
+        "repair_attempts": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_in": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_out": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "elapsed_seconds": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "cost_inr": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_total": {
+          "count": 0,
+          "median": null,
+          "range": null
+        }
+      }
+    },
+    "B": {
+      "runs": [
+        {
+          "run": 1,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 2,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 3,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 4,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 5,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        }
+      ],
+      "metric_basis": "Completed runs requested in this batch; preserved C run 1 is excluded.",
+      "metrics": {
+        "parity": {
+          "count": 0,
+          "median": null,
+          "range": null,
+          "rate": null
+        },
+        "repair_attempts": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_in": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_out": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "elapsed_seconds": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "cost_inr": {
+          "count": 0,
+          "median": null,
+          "range": null
+        },
+        "tokens_total": {
+          "count": 0,
+          "median": null,
+          "range": null
+        }
+      }
+    },
+    "C": {
+      "runs": [
+        {
+          "run": 1,
+          "requested_this_batch": false,
+          "status": "VERIFIED",
+          "internal_status": "PARITY",
+          "reason": "heldout_pass",
+          "error_type": null,
+          "preserved": true,
+          "parity": true,
+          "metrics": {
+            "repair_attempts": 2,
+            "tokens_in": 99002,
+            "tokens_out": 3143,
+            "elapsed_seconds": 29.8548,
+            "cost_inr": 0.725232,
+            "heldout_mismatches": 0,
+            "gemini_calls": 4
+          },
+          "repair_split_mismatches_by_attempt": {
+            "0": 60,
+            "1": 24,
+            "2": 0
+          }
+        },
+        {
+          "run": 2,
+          "requested_this_batch": true,
+          "status": "VERIFIED",
+          "internal_status": "PARITY",
+          "reason": null,
+          "error_type": null,
+          "preserved": false,
+          "parity": true,
+          "metrics": {
+            "repair_attempts": 1,
+            "tokens_in": 72971,
+            "tokens_out": 2454,
+            "elapsed_seconds": 40.8296,
+            "cost_inr": 0.538115,
+            "heldout_mismatches": null,
+            "gemini_calls": 4
+          },
+          "repair_split_mismatches_by_attempt": {
+            "0": 10,
+            "1": 0
+          }
+        },
+        {
+          "run": 3,
+          "requested_this_batch": true,
+          "status": "API_ERROR",
+          "internal_status": "API_ERROR",
+          "reason": "Extraction response was invalid JSON (trailing characters at line 417, column 1).",
+          "error_type": "ValidationError",
+          "preserved": false,
+          "parity": false,
+          "metrics": {
+            "repair_attempts": 0,
+            "tokens_in": 22833,
+            "tokens_out": 5949,
+            "elapsed_seconds": 15.2741,
+            "cost_inr": 0.303088,
+            "heldout_mismatches": null,
+            "gemini_calls": 1
+          },
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 4,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        },
+        {
+          "run": 5,
+          "requested_this_batch": true,
+          "status": "NOT_STARTED",
+          "reason": "Batch stopped before this run after C run 3 API_ERROR (ValidationError).",
+          "preserved": false,
+          "metrics": null,
+          "repair_split_mismatches_by_attempt": {}
+        }
+      ],
+      "metric_basis": "Completed runs requested in this batch; preserved C run 1 is excluded.",
+      "metrics": {
+        "parity": {
+          "count": 2,
+          "median": 0.5,
+          "range": {
+            "min": 0,
+            "max": 1
+          },
+          "rate": 0.5
+        },
+        "repair_attempts": {
+          "count": 2,
+          "median": 0.5,
+          "range": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "tokens_in": {
+          "count": 2,
+          "median": 47902.0,
+          "range": {
+            "min": 22833,
+            "max": 72971
+          }
+        },
+        "tokens_out": {
+          "count": 2,
+          "median": 4201.5,
+          "range": {
+            "min": 2454,
+            "max": 5949
+          }
+        },
+        "elapsed_seconds": {
+          "count": 2,
+          "median": 28.05185,
+          "range": {
+            "min": 15.2741,
+            "max": 40.8296
+          }
+        },
+        "cost_inr": {
+          "count": 2,
+          "median": 0.4206015,
+          "range": {
+            "min": 0.303088,
+            "max": 0.538115
+          }
+        },
+        "tokens_total": {
+          "count": 2,
+          "median": 52103.5,
+          "range": {
+            "min": 28782,
+            "max": 75425
+          }
+        }
+      }
+    }
+  },
+  "calls": {
+    "max_per_run": 8,
+    "used_this_batch": 5,
+    "global_budget_used": 17,
+    "global_budget_cap": 120
+  },
+  "leak_check": {
+    "batch_calls_checked": 5,
+    "batch_calls_passed": 5,
+    "all_audit_hashes_valid": true,
+    "revalidated_from_audit_prompt_text": true,
+    "per_run_audit_records_including_preserved_C_run_1": {
+      "C_1": {
+        "records": 4,
+        "leak_check_passed": true,
+        "prompt_response_hashes_valid": true
+      },
+      "C_2": {
+        "records": 4,
+        "leak_check_passed": true,
+        "prompt_response_hashes_valid": true
+      },
+      "C_3": {
+        "records": 1,
+        "leak_check_passed": true,
+        "prompt_response_hashes_valid": true
+      }
+    }
+  }
+}
