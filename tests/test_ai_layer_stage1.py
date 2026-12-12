@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -12,8 +13,14 @@ import pytest
 
 from ai_layer import config
 from ai_layer.adapter import append_cli_adapter
+from ai_layer.budget import BudgetExceeded, BudgetTracker
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, extract_rules, validate_citations
-from ai_layer.gemini_client import FakeGeminiClient, GeminiClient, TransientGeminiError
+from ai_layer.gemini_client import (
+    DailyQuotaExceeded,
+    FakeGeminiClient,
+    GeminiClient,
+    TransientGeminiError,
+)
 from ai_layer.prompt_renderer import render_prompt
 from ai_layer.schemas import ExtractedRule, RulesFile
 from tests.fixtures.mock_bundles import (
@@ -190,20 +197,127 @@ def test_fake_client_retry_and_permanent_failure(tmp_path: Path) -> None:
     assert res.text == '{"ok": true}'
     assert len(retry_client.calls) == 3
     assert len(retry_client.sleep_delays) == 2
-    assert len(seen_callbacks) == 1
+    assert len(seen_callbacks) == 3
 
     fail_client = FakeGeminiClient.permanent_failure_scenario(status_code=503, log_path=log_path)
     with pytest.raises(TransientGeminiError):
         fail_client.generate("prompt", "fake-model", arm="C", module="TEST", run_idx=1, step="extract")
     assert len(fail_client.calls) == config.MAX_RETRIES + 1
+    records = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == config.MAX_RETRIES + 1 + 3
+    assert all(record["client"] == "fake" for record in records)
 
 
-def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_fake_client_default_log_uses_temp_directory() -> None:
+    client = FakeGeminiClient(responses=["ok"])
+    client.generate("prompt", "fake-model", arm="A", module="TEST", run_idx=1, step="translate")
+
+    assert config.RESULTS_DIR not in client.log_path.parents
+    record = json.loads(client.log_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["client"] == "fake"
+
+
+def test_real_client_tags_successful_log_row(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = GeminiClient(log_path=tmp_path / "gemini_calls.jsonl", max_retries=0)
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+    monkeypatch.setattr(client, "_call_api", lambda prompt, model: ("ok", 7, 3, {"fake": False}))
+
+    client.generate(
+        "prompt",
+        config.MODEL_MAIN,
+        arm="A",
+        module="TEST",
+        run_idx=1,
+        step="translate",
+        audit_dir=tmp_path / "audit",
+        pre_call_guard=lambda _: None,
+    )
+    record = json.loads(client.log_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["client"] == "gemini"
+    audit_paths = list((tmp_path / "audit").glob("*.json"))
+    assert len(audit_paths) == 1
+    audit = json.loads(audit_paths[0].read_text(encoding="utf-8"))
+    assert audit["prompt_text"] == "prompt"
+    assert audit["response_text"] == "ok"
+    assert audit["prompt_version"] == config.PROMPT_VERSION
+    assert audit["prompt_sha256"] == hashlib.sha256(b"prompt").hexdigest()
+    assert audit["response_sha256"] == hashlib.sha256(b"ok").hexdigest()
+
+
+def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A daily quota 429 is logged and surfaced after one HTTP attempt."""
+    client = GeminiClient(log_path=tmp_path / "daily.jsonl", max_retries=4)
+    attempts: list[str] = []
+    delays: list[float] = []
+
+    def fail(prompt: str, model: str):
+        attempts.append(model)
+        raise TransientGeminiError(429, "GenerateRequestsPerDayPerProjectPerModel quota exhausted")
+
+    monkeypatch.setattr(client, "_call_api", fail)
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+    client.sleep_fn = delays.append
+    with pytest.raises(DailyQuotaExceeded):
+        client.generate(
+            "prompt",
+            config.MODEL_MAIN,
+            arm="A",
+            module="CBACT04C",
+            run_idx=1,
+            step="translate",
+            audit_dir=tmp_path / "audit",
+            pre_call_guard=lambda _: None,
+        )
+
+    assert attempts == [config.MODEL_MAIN]
+    assert delays == []
+    record = json.loads((tmp_path / "daily.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert record["quota_exhausted"] == "daily"
+    assert record["client"] == "gemini"
+    assert client.api_attempts == 1
+
+
+def test_real_retry_attempts_consume_run_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tracker = BudgetTracker(tmp_path / "budget.json", run_call_cap=1)
+    client = GeminiClient(log_path=tmp_path / "calls.jsonl", max_retries=1)
+    attempts: list[str] = []
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+
+    def fail_once(prompt: str, model: str):
+        attempts.append(model)
+        raise TransientGeminiError(503, "temporary unavailable")
+
+    monkeypatch.setattr(client, "_call_api", fail_once)
+    with pytest.raises(BudgetExceeded, match="Run call cap exceeded"):
+        client.generate(
+            "prompt",
+            config.MODEL_MAIN,
+            arm="A",
+            module="TEST",
+            run_idx=1,
+            step="translate",
+            budget_tracker=tracker,
+            audit_dir=tmp_path / "audit",
+            pre_call_guard=lambda _: None,
+        )
+
+    assert attempts == [config.MODEL_MAIN]
+    assert client.api_attempts == 1
+    assert tracker.used_calls == 1
+    records = [json.loads(line) for line in client.log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 1
+    assert records[0]["client"] == "gemini"
+    audit_records = list((tmp_path / "audit").glob("*.json"))
+    assert len(audit_records) == 1
+    assert json.loads(audit_records[0].read_text(encoding="utf-8"))["response_text"] == ""
+
+
+def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Real GeminiClient refuses unset/TODO model IDs."""
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
-    client = GeminiClient()
+    client = GeminiClient(log_path=tmp_path / "calls.jsonl")
     with pytest.raises(ValueError, match="TODO"):
-        client.generate("hello", config.MODEL_EXTRACT, arm="C", module="TEST", run_idx=1, step="extract")
+        client.generate("hello", "TODO_MODEL", arm="C", module="TEST", run_idx=1, step="extract")
 
 
 def test_cli_adapter_executes_run_contract(tmp_path: Path) -> None:

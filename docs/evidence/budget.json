@@ -1,0 +1,212 @@
+{
+  "DRY_RUN": false,
+  "call_budget": 120,
+  "used_calls": 17,
+  "daily_rpd_limits": {
+    "gemini-3.5-flash-lite": 500,
+    "gemini-3.1-flash-lite": 500
+  },
+  "model_limits": {
+    "gemini-3.5-flash-lite": {
+      "rpm": 15,
+      "tpm": 250000,
+      "rpd": 500
+    },
+    "gemini-3.1-flash-lite": {
+      "rpm": 15,
+      "tpm": 250000,
+      "rpd": 500
+    }
+  },
+  "updated_at": "2026-12-12T13:19:58.613771+00:00",
+  "history": [
+    {
+      "call_num": 1,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-2.5-flash",
+      "quota_date": "2026-12-11",
+      "timestamp": "2026-12-12T07:58:42.456910+00:00",
+      "client": "gemini"
+    },
+    {
+      "call_num": 2,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:13:14.274649+00:00",
+      "client": "gemini"
+    },
+    {
+      "call_num": 3,
+      "arm": "A",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:15:04.639461+00:00",
+      "client": "gemini"
+    },
+    {
+      "call_num": 4,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "extract",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:41:01.265062+00:00"
+    },
+    {
+      "call_num": 5,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:41:05.902509+00:00"
+    },
+    {
+      "call_num": 6,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "repair_1",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:41:09.467098+00:00"
+    },
+    {
+      "call_num": 7,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "repair_2",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:41:12.787422+00:00"
+    },
+    {
+      "call_num": 8,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "repair_3",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T08:41:17.337876+00:00"
+    },
+    {
+      "call_num": 9,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "extract",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T09:17:16.462059+00:00"
+    },
+    {
+      "call_num": 10,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T09:17:24.046385+00:00"
+    },
+    {
+      "call_num": 11,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "repair_1",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T09:17:31.188670+00:00"
+    },
+    {
+      "call_num": 12,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 1,
+      "step": "repair_2",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T09:17:38.536691+00:00"
+    },
+    {
+      "call_num": 13,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 2,
+      "step": "extract",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T13:19:17.077564+00:00"
+    },
+    {
+      "call_num": 14,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 2,
+      "step": "extract",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T13:19:28.173662+00:00"
+    },
+    {
+      "call_num": 15,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 2,
+      "step": "translate",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T13:19:39.216977+00:00"
+    },
+    {
+      "call_num": 16,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 2,
+      "step": "repair_1",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T13:19:51.020317+00:00"
+    },
+    {
+      "call_num": 17,
+      "client": "gemini",
+      "arm": "C",
+      "module": "CBACT04C",
+      "run_idx": 3,
+      "step": "extract",
+      "model": "gemini-3.5-flash-lite",
+      "quota_date": "2026-12-12",
+      "timestamp": "2026-12-12T13:19:58.613771+00:00"
+    }
+  ],
+  "cleanup_note": "Reinitialized after archiving pre-cleanup files. Excluded 150 fake-client log rows. Retained 3 real Gemini attempts (404 plus two smoke generations): 2026-12-12T07:58:46.343065+00:00 gemini-2.5-flash translate; 2026-12-12T08:13:17.351450+00:00 gemini-3.5-flash-lite translate; 2026-12-12T08:15:06.780382+00:00 gemini-3.5-flash-lite translate. Actual log and budget evidence shows three attempts, so used_calls is 3 rather than the requested 2."
+}

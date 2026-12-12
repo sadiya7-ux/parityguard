@@ -44,6 +44,8 @@ def evaluate(
     *,
     inputs_path: str | Path | None = None,
     fixture_report: DiffReport | None = None,
+    record_split: str | None = None,
+    cobol_out_path: str | Path | None = None,
 ) -> DiffReport:
     """Wrap cobol/verify.py:verify_python_file with fallback to fixture diff reports."""
     mod = module.strip().upper()
@@ -52,7 +54,13 @@ def evaluate(
         from cobol.verify import verify_python_file
 
         if mod in SUPPORTED_MODULES:
-            raw: dict[str, Any] = verify_python_file(mod, py_file, inputs_path=inputs_path)
+            raw: dict[str, Any] = verify_python_file(
+                mod,
+                py_file,
+                inputs_path=inputs_path,
+                cobol_out_path=cobol_out_path,
+                record_split=record_split,
+            )
             summary = raw["summary"]
             diffs = [DiffRow(**d) for d in raw.get("diffs", [])]
             return DiffReport(

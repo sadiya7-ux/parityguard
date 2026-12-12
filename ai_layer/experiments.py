@@ -19,6 +19,7 @@ from ai_layer.config import (
     LIMITS,
     MODEL_EXTRACT,
     MODEL_MAIN,
+    PROMPT_VERSION,
     REPO_ROOT,
     REQUEST_INTERVAL,
     RESULTS_DIR,
@@ -28,7 +29,11 @@ from ai_layer.config import (
     validate_model_id,
 )
 from ai_layer.gemini_client import FakeGeminiClient, GeminiClient, estimate_cost_inr
-from ai_layer.guards import load_heldout_ids_from_jsonl
+from ai_layer.guards import (
+    HeldOutPromptData,
+    load_heldout_ids_from_jsonl,
+    load_heldout_prompt_data,
+)
 from ai_layer.run_arm import RESULTS_DIR_DRYRUN, run_arm
 from ai_layer.schemas import ArmName, DiffReport, ModuleBundle
 
@@ -65,24 +70,16 @@ def _discover_bundles_from_input(
     input_path: Path,
     module_filter: str | None = None,
 ) -> list[ModuleBundle]:
-    """Temporary ingestion adapter using tests/fixtures/mock_bundles.
-
-    TODO: Replace with the shared ingestion + analysis.json + io_contract.json pipeline
-    once owned and implemented by teammates.
-    """
-    from cobol.schemas import SUPPORTED_MODULES
-    from tests.fixtures.mock_bundles import (
-        COPYBOOK_DIR,
-        FIXTURES_DIR,
-        build_carddemo_mock_bundle,
-        build_mock_bundle_from_cbl,
-    )
+    """Discover real ModuleBundles using cobc preprocessing and MODULE_SPECS."""
+    from ai_layer.ingest import build_real_module_bundle
+    from cobol.schemas import COPYBOOK_DIR
 
     cbl_files: list[Path] = []
-    extra_copybook_dirs: list[Path] = [COPYBOOK_DIR, FIXTURES_DIR]
-
+    extra_copybook_dirs: list[Path] = [COPYBOOK_DIR]
+    zip_temp: tempfile.TemporaryDirectory[str] | None = None
     if input_path.is_file() and input_path.suffix.lower() == ".zip":
-        tmp_dir = Path(tempfile.mkdtemp(prefix="pg_zip_"))
+        zip_temp = tempfile.TemporaryDirectory(prefix="pg_zip_")
+        tmp_dir = Path(zip_temp.name)
         with zipfile.ZipFile(input_path, "r") as zf:
             zf.extractall(tmp_dir)
         cbl_files = _collect_cbl_files(tmp_dir, recursive=True)
@@ -97,15 +94,15 @@ def _discover_bundles_from_input(
         raise FileNotFoundError(f"Input path does not exist: {input_path}")
 
     bundles: list[ModuleBundle] = []
-    for cbl in cbl_files:
-        stem = cbl.stem.upper()
-        if stem in SUPPORTED_MODULES:
-            b = build_carddemo_mock_bundle(stem)
-        else:
-            b = build_mock_bundle_from_cbl(cbl, copybook_dirs=extra_copybook_dirs)
-        if module_filter and b.module_name.upper() != module_filter.strip().upper():
-            continue
-        bundles.append(b)
+    try:
+        for cbl in cbl_files:
+            b = build_real_module_bundle(cbl, copybook_dirs=extra_copybook_dirs)
+            if module_filter and b.module_name.upper() != module_filter.strip().upper():
+                continue
+            bundles.append(b)
+    finally:
+        if zip_temp is not None:
+            zip_temp.cleanup()
     return bundles
 
 
@@ -233,6 +230,7 @@ def run_experiments(
     runs: int = RUNS_PER_ARM,
     *,
     dry_run: bool = False,
+    live: bool = False,
     smoke: bool = False,
     resume: bool = False,
     use_hints: bool = False,
@@ -243,6 +241,7 @@ def run_experiments(
     sleep_fn: Callable[[float], None] | None = None,
     output_root: Path | None = None,
     call_budget: int = CALL_BUDGET,
+    max_calls_per_run: int | None = None,
     hints_dir: Path | None = None,
     confirm_fn: Callable[[str], str] = input,
     allow_empty_heldout_for_tests: bool = False,
@@ -250,6 +249,10 @@ def run_experiments(
     """Run experiments across discovered modules, arms, and runs with budget & resume."""
     if dry_run and smoke:
         raise ValueError("Cannot combine --dry-run and --smoke.")
+    if dry_run and live:
+        raise ValueError("Cannot combine --dry-run and --live.")
+    if max_calls_per_run is not None and max_calls_per_run < 0:
+        raise ValueError("max_calls_per_run must be non-negative.")
 
     arms: list[ArmName] = ["A", "B", "C"] if arm.strip().upper() == "ALL" else [arm.strip().upper()]  # type: ignore[list-item]
     bundles = _discover_bundles_from_input(Path(input_path), module_filter=module)
@@ -258,7 +261,12 @@ def run_experiments(
 
     base_dir = output_root or (RESULTS_DIR_DRYRUN if dry_run else RESULTS_DIR)
     base_dir.mkdir(parents=True, exist_ok=True)
-    budget_tracker = BudgetTracker(base_dir / "budget.json", call_budget=call_budget, dry_run=dry_run)
+    budget_tracker = BudgetTracker(
+        base_dir / "budget.json",
+        call_budget=call_budget,
+        dry_run=dry_run,
+        run_call_cap=max_calls_per_run,
+    )
 
     if smoke:
         if not module or len(bundles) != 1 or arms != ["A"] or runs != 1:
@@ -268,6 +276,10 @@ def run_experiments(
         if budget_tracker.remaining_calls < 1:
             raise BudgetExceeded(
                 f"Insufficient budget for --smoke: remaining_calls={budget_tracker.remaining_calls}"
+            )
+        if budget_tracker.remaining_daily_calls(validated_model) == 0:
+            raise BudgetExceeded(
+                f"Daily RPD exhausted for model={validated_model!r}; smoke call blocked."
             )
         est_tokens = max(1, len(bundles[0].numbered_source) // 4) + 500
         est_cost = estimate_cost_inr(validated_model, est_tokens, 1000)
@@ -292,26 +304,52 @@ def run_experiments(
         active_client = (
             FakeGeminiClient(log_path=base_dir / "call_log.jsonl")
             if dry_run
-            else GeminiClient(log_path=base_dir / "call_log.jsonl")
+            else GeminiClient(
+                log_path=base_dir / "call_log.jsonl",
+                **({"max_retries": 0} if smoke else {}),
+            )
         )
     active_verifier = verifier or (_dryrun_offline_verifier if dry_run else None)
     active_sleep = sleep_fn if sleep_fn is not None else (None if dry_run else time.sleep)
 
     all_metas: list[dict[str, Any]] = []
+    stop_reason: str | None = None
     for bundle in bundles:
         hint_text, hint_file = _load_hint(bundle.module_name, hints_dir=hints_dir) if use_hints else (None, None)
         heldout_ids = load_heldout_ids_from_jsonl(
             REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl",
             allow_empty_for_tests=allow_empty_heldout_for_tests,
-        )
+        ) if (REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl").is_file() else []
+        heldout_prompt_data: HeldOutPromptData | None = None
+        heldout_output_path: str | None = None
+        inputs_path = REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl"
+        if inputs_path.is_file():
+            from cobol.runner import run_cobol
+            from cobol.schemas import SUPPORTED_MODULES
+
+            if bundle.module_name in SUPPORTED_MODULES:
+                heldout_output_path = run_cobol(
+                    bundle.module_name, str(inputs_path.relative_to(REPO_ROOT))
+                )
+                heldout_prompt_data = load_heldout_prompt_data(
+                    inputs_path, REPO_ROOT / heldout_output_path
+                )
+                heldout_ids = list(heldout_prompt_data.ids)
+            elif not allow_empty_heldout_for_tests:
+                raise ValueError(
+                    f"No COBOL output source available for held-out prompt guard: {bundle.module_name}"
+                )
         module_metas: list[dict[str, Any]] = []
         for arm_name in arms:
+            if stop_reason is not None:
+                break
             for run_idx in range(1, runs + 1):
-                run_dir = base_dir / bundle.module_name / arm_name / f"run_{run_idx}"
+                run_dir = base_dir / bundle.module_name / arm_name / f"run_{run_idx}" / PROMPT_VERSION
                 skipped = _should_skip_resume(run_dir, resume=resume, force=force)
                 if skipped is not None:
                     module_metas.append(skipped)
                     continue
+                budget_tracker.begin_run()
                 meta = run_arm(
                     bundle,
                     arm_name,
@@ -326,9 +364,23 @@ def run_experiments(
                     hint_file=hint_file,
                     sleep_fn=active_sleep,
                     heldout_ids=heldout_ids,
+                    heldout_prompt_data=heldout_prompt_data,
+                    heldout_cobol_output_path=heldout_output_path,
                     allow_empty_heldout_for_tests=allow_empty_heldout_for_tests,
                 )
                 module_metas.append(meta)
+                details = meta.get("failure_details") or {}
+                error_type = details.get("error_type")
+                error_message = str(details.get("message", ""))
+                if error_type == "DailyQuotaExceeded" or "Daily RPD exhausted" in error_message:
+                    stop_reason = "daily_quota_exceeded"
+                    break
+                if meta.get("status") in {"API_ERROR", "EXEC_ERROR"}:
+                    stop_reason = f"{str(meta['status']).lower()}:{error_type or 'unexpected_error'}"
+                    break
+                if budget_tracker.remaining_calls == 0:
+                    stop_reason = "global_call_budget_exhausted"
+                    break
 
         mod_summary = aggregate_runs(module_metas, base_dir=base_dir, dry_run=dry_run)
         mod_dir = base_dir / bundle.module_name
@@ -338,8 +390,12 @@ def run_experiments(
             _render_summary_md(f"Summary: {bundle.module_name}", mod_summary), encoding="utf-8"
         )
         all_metas.extend(module_metas)
+        if stop_reason is not None:
+            break
 
     overall_summary = aggregate_runs(all_metas, base_dir=base_dir, dry_run=dry_run)
+    if stop_reason is not None:
+        overall_summary["stop_reason"] = stop_reason
     (base_dir / "summary.json").write_text(json.dumps(overall_summary, indent=2) + "\n", encoding="utf-8")
     (base_dir / "summary.md").write_text(
         _render_summary_md("ParityGuard Experiment Summary", overall_summary), encoding="utf-8"
@@ -409,6 +465,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--arm", choices=["A", "B", "C", "ALL"], default="C", help="Experiment arm")
     parser.add_argument("--runs", type=int, default=RUNS_PER_ARM, help="Independent runs per arm")
     parser.add_argument("--dry-run", action="store_true", help="Run offline with FakeGeminiClient into dry-run dir")
+    parser.add_argument("--live", action="store_true", help="Use Gemini for real model calls")
+    parser.add_argument(
+        "--max-calls-per-run",
+        type=int,
+        help="Maximum real Gemini API attempts reserved by any one run",
+    )
     parser.add_argument("--smoke", action="store_true", help="Execute 1 real Gemini call (arm A, 1 module, 1 run)")
     parser.add_argument("--resume", action="store_true", help="Skip completed runs; rerun API_ERROR/BUDGET_STOP")
     parser.add_argument("--use-hints", action="store_true", help="Apply hints/<PROGRAM-ID>.md equally to all arms")
@@ -423,19 +485,21 @@ def main(argv: list[str] | None = None) -> int:
     if not args.input:
         parser.error("--input is required unless --preflight is specified.")
 
-    run_experiments(
+    summary = run_experiments(
         args.input,
         module=None if args.all else args.module,
         arm=args.arm,
         runs=args.runs,
         dry_run=args.dry_run,
+        live=args.live,
         smoke=args.smoke,
         resume=args.resume,
         use_hints=args.use_hints,
         yes=args.yes,
         force=args.force,
+        max_calls_per_run=args.max_calls_per_run,
     )
-    return 0
+    return 1 if summary.get("stop_reason") else 0
 
 
 if __name__ == "__main__":

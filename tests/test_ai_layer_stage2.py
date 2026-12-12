@@ -182,7 +182,7 @@ def test_baselines_and_fairness_across_arms(tmp_path: Path) -> None:
     prompt_c = client.calls[2]["prompt"]
 
     # A has no expert guidance in its template or rendered prompt (apart from COBOL source itself)
-    from ai_layer.prompt_renderer import load_prompt_template
+    from ai_layer.prompt_renderer import load_prompt_template, result_pic_facts
 
     tmpl_a = load_prompt_template("baseline_a")
     tmpl_b = load_prompt_template("baseline_b")
@@ -201,6 +201,13 @@ def test_baselines_and_fairness_across_arms(tmp_path: Path) -> None:
     assert bundle.numbered_source in prompt_a
     assert bundle.numbered_source in prompt_b
     assert bundle.numbered_source in prompt_c
+    expected_pic_facts = result_pic_facts(bundle.analysis_json, bundle.io_contract)
+    assert expected_pic_facts in prompt_b
+    assert expected_pic_facts in prompt_c
+    assert "high-order digits" in prompt_b
+    assert "high-order digits" in prompt_c
+    assert "result_pic_facts" not in prompt_a
+    assert config.PROMPT_VERSION == "v2"
 
 
 def test_broken_then_repaired_end_to_end(tmp_path: Path) -> None:

@@ -1,0 +1,35 @@
+{
+  "DRY_RUN": false,
+  "module": "CBACT04C",
+  "arm": "A",
+  "run_idx": 1,
+  "model_ids": {
+    "main": "gemini-3.5-flash-lite"
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "max_output_tokens": 8192,
+  "prompt_version": "v1.0.0",
+  "tokens_in": 10867,
+  "tokens_out": 275,
+  "tokens_total": 11142,
+  "gemini_calls": 1,
+  "cost_inr": 0.077786,
+  "wall_time_s": 2.6481,
+  "repair_attempts": 0,
+  "invalid_citations": 0,
+  "hint_usage": {
+    "enabled": false,
+    "hint_file": null,
+    "applied": false
+  },
+  "verifier_mode": "real",
+  "status": "MISMATCH",
+  "failure_details": {
+    "error_type": "ParityMismatch",
+    "message": "99 field mismatches",
+    "verifier_mode": "real"
+  },
+  "warnings": [],
+  "unsupported_reasons": []
+}

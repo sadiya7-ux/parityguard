@@ -1,0 +1,39 @@
+{
+  "DRY_RUN": false,
+  "arms": {
+    "C": {
+      "total_runs": 3,
+      "parity_rate": 0.6667,
+      "modules_fully_verified": 1,
+      "time_s": {
+        "median": 29.773,
+        "min": 15.2741,
+        "max": 40.8296
+      },
+      "tokens_total": {
+        "median": 75425.0,
+        "min": 28782.0,
+        "max": 102145.0
+      },
+      "cost_inr": {
+        "median": 0.5381,
+        "min": 0.3031,
+        "max": 0.7252
+      },
+      "repair_attempts": {
+        "median": 1.0,
+        "min": 0.0,
+        "max": 2.0
+      },
+      "status_counts": {
+        "PARITY": 2,
+        "API_ERROR": 1
+      },
+      "unsupported_modules": [],
+      "invalid_citations_count": 0,
+      "failed_run_paths": [
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/C/run_3"
+      ]
+    }
+  }
+}

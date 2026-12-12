@@ -28,7 +28,7 @@ ParityGuard translates COBOL to Python, runs both versions on the same test inpu
 5. Copy `.env.example` to `.env` and add your own Gemini API key. Never commit `.env`.
 
 ## Module Compilation Status (Hour 2 Gate)
-All 3 unmodified AWS CardDemo batch modules compile cleanly in GnuCOBOL 3.2 (`-std=ibm`) using the copybooks in `cobol/copybooks/`:
+All 3 unmodified AWS CardDemo batch modules compile cleanly in GnuCOBOL 3.2 (`-std=ibm`) using the copybooks in `cobol/copybooks/`, preprocess via `cobc -E` (`ai_layer.ingest.build_real_module_bundle`), and pass end-to-end through `cobol/verify.py`, `ai_layer.adapter.evaluate`, and `pipeline.orchestrator.run_pipeline` across `repair` (300), `heldout` (200), and full (500) splits with 0 mismatches:
 - `cobol/CBACT04C.cbl` — Batch interest calculator (**PASS**, compiled as loadable module `-m` driven by `cobol/harnesses/CBACT04C_BATCH.cbl`)
 - `cobol/CBTRN02C.cbl` — Daily transaction validation & posting (**PASS**)
 - `cobol/CBTRN03C.cbl` — Transaction detail report (**PASS**)
@@ -78,13 +78,17 @@ All numeric JSON values are strings (never floats).
   - Outputs: `DETAIL-COUNT`, `ACCOUNT-TOTAL-COUNT`, `WS-ACCOUNT-TOTAL` (`PIC S9(09)V99`), `WS-PAGE-TOTAL` (`PIC S9(09)V99`), `WS-GRAND-TOTAL` (`PIC S9(09)V99`), `REPT-GRAND-TOTAL` (`PIC +ZZZ,ZZZ,ZZZ.ZZ`)
 
 ## Seeded-Fault Mutant Study (`cobol/mutants.py`)
+Saved JSON report for UI/evidence reporting: [`docs/evidence/mutant_study.json`](docs/evidence/mutant_study.json).
+
 Verified against GnuCOBOL 3.2 (`-std=ibm`) across all 3 modules (`500` records per module, `300` repair + `200` held-out):
-- **Total caught:** **20 of 20**
+- **Total caught:** **20 of 20 caught**
   - `rounding_mode`: **7 of 7** (`ROUND_HALF_UP`, `ROUND_HALF_EVEN`, `ROUND_CEILING`, `ROUND_FLOOR`, `ROUND_UP`, float arithmetic, intermediate division quantization)
   - `sign`: **6 of 6** (unsigned output, `abs(bal)`, modulo-wrap sign flip on negative overflow, `abs(amt)` debit accumulation, inverted debit subtraction in `WS-TEMP-BAL`, floating sign placement in `PIC +ZZZ,ZZZ,ZZZ.ZZ`)
   - `overflow`: **7 of 7** (omitted `PIC S9(09)V99` truncation on `WS-MONTHLY-INT`, 8-digit/10-digit wrong PIC width, omitted `WS-TEMP-BAL` truncation, omitted `ACCT-CURR-BAL` truncation, omitted `WS-PAGE-TOTAL`/`WS-GRAND-TOTAL` truncation, 8-digit wrong report total PIC)
 
 ## Oracle Risk: IBM Enterprise COBOL vs. GnuCOBOL 3.2 (`cobol/oracle_risk.py`)
+Saved report artifacts: [`docs/evidence/oracle_risk.json`](docs/evidence/oracle_risk.json) and [`docs/evidence/oracle_risk.md`](docs/evidence/oracle_risk.md).
+
 GnuCOBOL is **not** IBM z/OS Enterprise COBOL. We evaluated 10 hand-derived boundary cases (`cobol/harnesses/ORACLE_RISK.cbl`) comparing IBM Enterprise COBOL rules against GnuCOBOL 3.2 (`-std=ibm` and `-std=default`). **6 of 10 agree; 4 disagree honestly under `-std=ibm`:**
 
 | Case | Category | Description | IBM Enterprise COBOL Expected | GnuCOBOL `-std=ibm` Observed | Status |
@@ -108,10 +112,10 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
 ## AI Layer (Task 3 — `ai_layer/`)
 
 ### Architecture
-- **`ai_layer/config.py`**: Single source of truth for model IDs (`MODEL_EXTRACT`, `MODEL_MAIN`), fair generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`), `RUNS_PER_ARM=5`, `CALL_BUDGET=120`, `MAX_REPAIRS=3`, `MAX_RETRIES=4`, `LIMITS`, derived `REQUEST_INTERVAL`, `PROMPT_VERSION`, and `PRICE_TABLE` (estimates).
+- **`ai_layer/config.py`**: Uses `gemini-3.5-flash-lite` for extraction, translation, and repair across Arms A, B, and C with shared generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`). `gemini-3.1-flash-lite` is reserved as a fallback only. Both models' project quotas (15 RPM, 250,000 TPM, 500 RPD) were verified in AI Studio on 12 Dec 2026.
 - **`ai_layer/schemas.py`**: Pydantic v2 contracts for `ModuleBundle`, `AnalysisJson`, `IOContract`, `RulesFile`, `DiffReport`, and `GenResult`.
 - **`ai_layer/prompt_renderer.py` & `ai_layer/prompts/*.md`**: Strict Markdown templates (`extract.md`, `translate.md`, `repair.md`, `baseline_a.md`, `baseline_b.md`) allowing only the 7 approved placeholders and failing on missing or unresolved tokens.
-- **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on 429/5xx, `MAX_RETRIES=4`, `on_call` hook, `results/ai_layer/call_log.jsonl`) and `FakeGeminiClient` (offline test double).
+- **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on transient 429/5xx, `MAX_RETRIES=4`; daily-quota 429 stops without retry), `on_call` hook, and call-log rows tagged with `client: "gemini"` or `"fake"`. Offline fake-client logs default to a temporary directory.
 - **`ai_layer/extract.py`, `translate.py`, `repair.py`, `baselines.py`**: Arm C (`extract_rules` with citation validation -> `translate` -> bounded `repair` on max 10 grouped repair-set diffs) and single-call Arms A/B.
 - **`ai_layer/guards.py`**: `guard_outgoing_prompt` blocks held-out record IDs and `"split": "heldout"` markers on every outgoing prompt.
 - **`ai_layer/adapter.py`**: Appends the fixed `if __name__ == "__main__":` JSONL CLI wrapper identically across Arms A, B, and C, and wraps `cobol/verify.py:verify_python_file` with `verifier_mode: "real" | "fixture"`.
@@ -125,7 +129,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
    .venv/bin/pip install -r requirements-dev.txt
    ```
 2. Set `GEMINI_API_KEY` in `.env` (never commit `.env`; `.gitignore` excludes both `.env` and `results/`).
-3. List available Gemini models and pin `MODEL_EXTRACT` (Flash-Lite) and `MODEL_MAIN` (Flash) in `ai_layer/config.py` (or via `PARITYGUARD_MODEL_EXTRACT` / `PARITYGUARD_MODEL_MAIN`) and update `LIMITS` RPM/RPD from Google AI Studio:
+3. Check current `generateContent` model availability with `scripts/list_models.py`. `gemini-3.5-flash-lite` is used for all calls; `gemini-3.1-flash-lite` is reserved as a fallback. Model-specific RPM, TPM, and RPD in `ai_layer/config.py` are verified from AI Studio for the Default Gemini Project (12 Dec 2026). `BudgetTracker` enforces per-model daily RPD:
    ```bash
    .venv/bin/python scripts/list_models.py
    ```
@@ -139,6 +143,10 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
   ```bash
   .venv/bin/python -m ai_layer.experiments --input cobol/CBACT04C.cbl --module CBACT04C --arm A --runs 1 --smoke
   ```
+- **Live pipeline run with a per-invocation API-attempt cap**:
+  ```bash
+  .venv/bin/python run_eval.py --module CBACT04C --arm C --live --max-calls 8
+  ```
 - **Full run & two-day resume** (sleeps `REQUEST_INTERVAL` between calls; skips `PARITY`/`MISMATCH`/`EXEC_ERROR`/`UNVERIFIED`/`UNSUPPORTED`, reruns `API_ERROR`/`BUDGET_STOP`):
   ```bash
   .venv/bin/python -m ai_layer.experiments --input cobol/ --all --arm ALL --runs 5 --yes
@@ -146,8 +154,8 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
   ```
 
 ### Budget, Results Layout, Statuses & `verifier_mode`
-- **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves each call in `results/ai_layer/budget.json` before calling Gemini and raises `BudgetExceeded` on overspend. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
-- **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/` stores `prompt_<step>.txt`, `response_<step>.json`, `code_v<k>.py`, `rules.json`, `diff_v<k>.json`, and `run_meta.json`. Module and overall reports are written to `summary.json` and `summary.md`.
+- **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves only real Gemini calls in `results/ai_layer/budget.json` and enforces per-model daily RPD. Fake/fixture calls do not consume the real-call budget. A daily-quota 429 stops the experiment and persists a `BUDGET_STOP` run for `--resume`. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
+- **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/<prompt_version>/` stores one JSON prompt/response audit per generation attempt (with SHA-256 hashes), Arm C candidate snapshots and repair-split mismatch counts, verifier reports, and `run_meta.json`. `data/results/<module>_<arm>_<prompt_version>_run<n>.json` labels each summary by prompt version and preserves older-version results. Module and overall reports are written to `summary.json` and `summary.md`.
 - **Statuses**: `PARITY`, `MISMATCH`, `EXEC_ERROR`, `API_ERROR`, `BUDGET_STOP`, `UNSUPPORTED`, `UNVERIFIED`.
 - **`verifier_mode`**: `"real"` when verified against `cobol/verify.py` (`PARITY` is only granted in `"real"` mode); `"fixture"` when falling back to fixture reports (recorded as `UNVERIFIED`, never `PARITY`).
 

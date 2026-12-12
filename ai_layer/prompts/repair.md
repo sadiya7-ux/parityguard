@@ -9,6 +9,13 @@ Repair the Python translation of COBOL module `{module_name}` using the observed
 4. Use `decimal.Decimal` (never `float`) and keep no filesystem or network access.
 5. Return the full, corrected Python file.
 
+### Expected Result PIC Capacity (from `analysis_json`)
+```json
+{result_pic_facts}
+```
+
+For a `COMPUTE` result that exceeds its receiving PIC when there is no `ON SIZE ERROR`, GnuCOBOL truncates the high-order digits.
+
 ### Static Analysis (`analysis.json`)
 ```json
 {analysis_json}

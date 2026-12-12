@@ -1,0 +1,10 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "v1.0.0",
+  "prompt_tokens": 10867,
+  "output_tokens": 275,
+  "latency_s": 1.4939,
+  "cost_inr": 0.077786,
+  "error": null,
+  "text": "```python\nfrom decimal import Decimal, ROUND_DOWN\n\n\ndef run(inputs: dict[str, str]) -> dict[str, str]:\n    # Extract inputs matching the contract\n    tran_cat_bal_str = inputs.get(\"TRAN-CAT-BAL\", \"0.00\")\n    dis_int_rate_str = inputs.get(\"DIS-INT-RATE\", \"0.00\")\n\n    tran_cat_bal = Decimal(tran_cat_bal_str)\n    dis_int_rate = Decimal(dis_int_rate_str)\n\n    # Replicate the core interest computation from 1300-COMPUTE-INTEREST:\n    # COMPUTE WS-MONTHLY-INT = ( TRAN-CAT-BAL * DIS-INT-RATE ) / 1200\n    ws_monthly_int = (tran_cat_bal * dis_int_rate) / Decimal(\"1200\")\n\n    # Format output to 2 decimal places with standard decimal quantization\n    quantized_int = ws_monthly_int.quantize(Decimal(\"0.01\"), rounding=ROUND_DOWN)\n\n    return {\"WS-MONTHLY-INT\": f\"{quantized_int:.2f}\"}\n```"
+}

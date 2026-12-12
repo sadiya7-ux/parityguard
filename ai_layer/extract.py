@@ -50,6 +50,16 @@ def _strip_json_fences(raw_text: str) -> str:
     return stripped
 
 
+def _first_json_value(raw_text: str) -> Any:
+    """Return the first JSON value in a model reply, ignoring code fences and trailing text."""
+    text = _strip_json_fences(raw_text)
+    starts = [i for i in (text.find("{"), text.find("[")) if i != -1]
+    if not starts:
+        raise ValueError("no JSON object found in model response")
+    value, _end = json.JSONDecoder().raw_decode(text[min(starts):])
+    return value
+
+
 def validate_citations(
     rules_file: RulesFile,
     line_map: dict[int, SourceLineMapEntry],
@@ -142,7 +152,6 @@ def extract_rules(
         step="extract",
     )
 
-    cleaned_json = _strip_json_fences(gen_result.text)
-    parsed = RulesFile.model_validate_json(cleaned_json)
+    parsed = RulesFile.model_validate_json(json.dumps(_first_json_value(gen_result.text)))
     validated = validate_citations(parsed, module_bundle.source_line_map)
     return validated, gen_result

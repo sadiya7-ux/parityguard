@@ -17,6 +17,13 @@ Translate the COBOL module `{module_name}` into a single, complete, self-contain
 - Do not use any filesystem or network access.
 - Do not invent fields or rules not present in the source, `io_contract.json`, or `rules_json`. If any behavior is ambiguous, flag it in a comment rather than guessing.
 
+### Expected Result PIC Capacity (from `analysis_json`)
+```json
+{result_pic_facts}
+```
+
+For a `COMPUTE` result that exceeds its receiving PIC when there is no `ON SIZE ERROR`, GnuCOBOL truncates the high-order digits.
+
 ### Static Analysis (`analysis.json`)
 ```json
 {analysis_json}

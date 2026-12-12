@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -31,18 +32,19 @@ def run_python_candidate(
 
     try:
         env = os.environ.copy()
-        existing_pythonpath = env.get("PYTHONPATH", "")
+        repo_root = str(REPO_ROOT)
+        existing_pythonpath = env.get("PYTHONPATH")
         env["PYTHONPATH"] = (
-            f"{REPO_ROOT}{os.pathsep}{existing_pythonpath}"
-            if existing_pythonpath
-            else str(REPO_ROOT)
+            repo_root if not existing_pythonpath
+            else repo_root + os.pathsep + existing_pythonpath
         )
         proc = subprocess.run(
             [sys.executable, str(py_p), str(inputs_path)],
+            cwd=REPO_ROOT,
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout_s,
-            env=env,
         )
     except subprocess.TimeoutExpired:
         return False, f"timeout after {timeout_s}s"
@@ -78,6 +80,7 @@ def verify_python_file(
     cobol_out_path: str | Path | None = None,
     python_out_path: str | Path | None = None,
     regenerate: bool = False,
+    record_split: str | None = None,
 ) -> dict[str, Any]:
     """Verify any Python translation file against the GnuCOBOL oracle and return full diff report."""
     mod = module.strip().upper()
@@ -93,6 +96,33 @@ def verify_python_file(
     else:
         in_path_str = str(inputs_path)
 
+    if record_split is not None:
+        source_inputs = Path(in_path_str)
+        selected = []
+        for line in source_inputs.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if str(row.get("split", "")).strip().lower() == record_split.lower():
+                selected.append(row)
+        if not selected:
+            raise ValueError(f"No records found for split {record_split!r} in {source_inputs}")
+        with tempfile.TemporaryDirectory(prefix=f"pg_{mod}_{record_split}_") as tmp_dir:
+            filtered_inputs = Path(tmp_dir) / f"{mod}_{record_split}_inputs.jsonl"
+            filtered_cobol = Path(tmp_dir) / f"{mod}_{record_split}_cobol.jsonl"
+            filtered_inputs.write_text(
+                "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in selected),
+                encoding="utf-8",
+            )
+            run_cobol(mod, str(filtered_inputs), output_path=filtered_cobol)
+            return verify_python_file(
+                mod,
+                py_file,
+                inputs_path=filtered_inputs,
+                cobol_out_path=filtered_cobol,
+                python_out_path=python_out_path,
+            )
+
     if cobol_out_path is None:
         cobol_out_str = run_cobol(mod, in_path_str)
     else:
@@ -107,8 +137,9 @@ def verify_python_file(
         cobol_records = [
             json.loads(l) for l in Path(cobol_out_str).read_text(encoding="utf-8").splitlines() if l.strip()
         ]
+        error_text = (run_err or "runtime_error")[:2000]
         synth = [
-            json.dumps({"id": rec["id"], "fields": {}, "error": "runtime_error"}, separators=(",", ":"))
+            json.dumps({"id": rec["id"], "fields": {}, "error": error_text}, separators=(",", ":"))
             for rec in cobol_records
         ]
         py_out_p.write_text("\n".join(synth) + "\n", encoding="utf-8")
@@ -121,7 +152,7 @@ def verify_python_file(
     summary["cobol_out"] = cobol_out_str
     summary["python_out"] = str(py_out_p)
     summary["execution_ok"] = ok
-    summary["execution_error"] = run_err
+    summary["execution_error"] = (run_err or "runtime_error")[:2000] if not ok else None
     return {"summary": summary, "diffs": diffs}
 
 

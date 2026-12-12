@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 from ai_layer.config import PROMPTS_DIR
+from ai_layer.schemas import AnalysisJson, IOContract
 
 ALLOWED_PLACEHOLDERS: frozenset[str] = frozenset(
     {
         "module_name",
         "numbered_source",
         "analysis_json",
+        "result_pic_facts",
         "io_contract",
         "rules_json",
         "prev_code",
@@ -20,6 +23,26 @@ ALLOWED_PLACEHOLDERS: frozenset[str] = frozenset(
 )
 
 _PLACEHOLDER_RE = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
+
+
+def result_pic_facts(analysis: AnalysisJson, io_contract: IOContract) -> str:
+    """Serialize output PIC capacity facts sourced from static analysis."""
+    pics_by_name = {pic.name.upper(): pic for pic in analysis.pics}
+    facts = []
+    for output in io_contract.outputs:
+        pic = pics_by_name.get(output.name.upper())
+        if pic is None:
+            continue
+        facts.append(
+            {
+                "field": pic.name,
+                "pic": pic.pic,
+                "integer_digits": pic.int_digits,
+                "scale": pic.dec_digits,
+                "signed": pic.signed,
+            }
+        )
+    return json.dumps(facts, indent=2)
 
 
 def load_prompt_template(name: str, prompts_dir: Path | None = None) -> str:
