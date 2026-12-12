@@ -86,6 +86,40 @@ def test_budget_estimate_and_blocks_before_call(tmp_path: Path, monkeypatch: pyt
     assert "BudgetExceeded" in m2["failure_details"]["error_type"]
 
 
+def test_budget_tracker_resets_only_the_per_run_cap(tmp_path: Path) -> None:
+    tracker = BudgetTracker(tmp_path / "budget.json", call_budget=5, run_call_cap=2)
+    tracker.reserve_call(arm="A", module="M", run_idx=1, step="translate")
+    tracker.reserve_call(arm="A", module="M", run_idx=1, step="translate")
+    with pytest.raises(BudgetExceeded, match="Run call cap exceeded"):
+        tracker.reserve_call(arm="A", module="M", run_idx=1, step="translate")
+
+    tracker.begin_run()
+    tracker.reserve_call(arm="A", module="M", run_idx=2, step="translate")
+    assert tracker.used_calls == 3
+
+
+def test_experiments_stop_after_unexpected_run_error(tmp_path: Path) -> None:
+    client = FakeGeminiClient.permanent_failure_scenario(
+        log_path=tmp_path / "calls.jsonl",
+    )
+    output_root = tmp_path / "halt"
+    summary = run_experiments(
+        FIXTURES_DIR / "ROUNDTEST.cbl",
+        module="ROUNDTEST",
+        arm="A",
+        runs=2,
+        resume=True,
+        client=client,
+        output_root=output_root,
+        max_calls_per_run=8,
+        allow_empty_heldout_for_tests=True,
+    )
+
+    assert summary["stop_reason"].startswith("api_error:")
+    assert (output_root / "ROUNDTEST" / "A" / "run_1" / config.PROMPT_VERSION / "run_meta.json").is_file()
+    assert not (output_root / "ROUNDTEST" / "A" / "run_2" / config.PROMPT_VERSION / "run_meta.json").exists()
+
+
 def test_fake_clients_do_not_consume_real_call_budget(tmp_path: Path) -> None:
     bundle = build_mock_bundle_from_cbl(FIXTURES_DIR / "ROUNDTEST.cbl")
     tracker = BudgetTracker(tmp_path / "budget.json", call_budget=1)

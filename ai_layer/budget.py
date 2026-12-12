@@ -68,6 +68,10 @@ class BudgetTracker:
         self._ensure_initialized()
         self._run_start_used_calls = self.used_calls
 
+    def begin_run(self) -> None:
+        """Reset the per-run call-cap baseline while preserving the global counter."""
+        self._run_start_used_calls = self.used_calls
+
     def _ensure_initialized(self) -> None:
         if not self.budget_path.exists():
             self._write_state(
