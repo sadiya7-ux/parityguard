@@ -45,11 +45,13 @@ class TestParityGuardOracle(unittest.TestCase):
             "CBTRN03C": "cobol/reference/cbtrn03c_ref.py",
         }
         for mod, ref_py in ref_map.items():
-            rep = verify_python_file(mod, ref_py)
-            self.assertTrue(rep["summary"]["parity"], f"{mod} failed parity: {rep['summary']}")
-            self.assertEqual(rep["summary"]["field_mismatches"], 0)
-            self.assertEqual(rep["summary"]["repair_field_mismatches"], 0)
-            self.assertEqual(rep["summary"]["heldout_field_mismatches"], 0)
+            for split in (None, "repair", "heldout"):
+                rep = verify_python_file(mod, ref_py, record_split=split)
+                self.assertTrue(rep["summary"]["parity"], f"{mod} ({split}) failed parity: {rep['summary']}")
+                self.assertEqual(rep["summary"]["field_mismatches"], 0)
+                if split is None:
+                    self.assertEqual(rep["summary"]["repair_field_mismatches"], 0)
+                    self.assertEqual(rep["summary"]["heldout_field_mismatches"], 0)
 
     def test_typed_diff_catches_arbitrary_buggy_python_file(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -103,11 +105,38 @@ class TestParityGuardOracle(unittest.TestCase):
         study = run_mutant_study()
         self.assertEqual(study["total_mutants"], 20)
         self.assertGreaterEqual(study["caught_count"], 18)
+        self.assertIn("of 20 caught", study["summary_text"])
 
         risk = run_oracle_risk_check()
         self.assertEqual(risk["total_cases"], 10)
         self.assertGreaterEqual(risk["agrees_std_ibm"], 1)
         self.assertGreaterEqual(risk["disagrees_std_ibm"], 1)
+
+    def test_saved_evidence_reports_present_and_valid(self) -> None:
+        mutant_json = REPO_ROOT / "docs" / "evidence" / "mutant_study.json"
+        oracle_json = REPO_ROOT / "docs" / "evidence" / "oracle_risk.json"
+        oracle_md = REPO_ROOT / "docs" / "evidence" / "oracle_risk.md"
+
+        self.assertTrue(mutant_json.is_file())
+        self.assertTrue(oracle_json.is_file())
+        self.assertTrue(oracle_md.is_file())
+
+        m_data = json.loads(mutant_json.read_text(encoding="utf-8"))
+        self.assertEqual(m_data["total_mutants"], 20)
+        self.assertEqual(len(m_data["mutants"]), 20)
+        self.assertRegex(m_data["summary_text"], r"^\d+ of 20 caught$")
+
+        o_data = json.loads(oracle_json.read_text(encoding="utf-8"))
+        self.assertEqual(o_data["total_cases"], 10)
+        self.assertEqual(len(o_data["cases"]), 10)
+        for case in o_data["cases"]:
+            if not case["agrees_std_ibm"]:
+                self.assertTrue(case["disagreement_note"].strip())
+
+        md_text = oracle_md.read_text(encoding="utf-8")
+        for idx in range(1, 11):
+            self.assertIn(f"OR{idx:02d}", md_text)
+        self.assertIn("DISAGREE", md_text)
 
 
 if __name__ == "__main__":
