@@ -15,10 +15,9 @@ PROMPTS_DIR = AI_LAYER_DIR / "prompts"
 RESULTS_DIR = REPO_ROOT / "results" / "ai_layer"
 CALL_LOG_PATH = RESULTS_DIR / "call_log.jsonl"
 
-# Model IDs: leave as TODO placeholders until populated via scripts/list_models.py.
-# Real Gemini calls fail loudly if unset or still prefixed with "TODO".
-MODEL_EXTRACT: str = os.environ.get("PARITYGUARD_MODEL_EXTRACT", "TODO_FLASH_LITE_MODEL_ID")
-MODEL_MAIN: str = os.environ.get("PARITYGUARD_MODEL_MAIN", "TODO_FLASH_MODEL_ID")
+# Recommended pinned models; confirm these IDs before the next smoke call.
+MODEL_EXTRACT: str = "gemini-3.5-flash-lite"
+MODEL_MAIN: str = "gemini-3.6-flash"
 
 # Fair generation settings shared across Arms A, B, and C.
 TEMPERATURE: float = 0.7
@@ -33,10 +32,11 @@ MAX_REPAIRS: int = 3
 MAX_RETRIES: int = 4
 RETRY_BACKOFF: float = 2.0  # Base seconds for exponential backoff + jitter
 
-# Per-model rate limits (placeholders filled manually from Google AI Studio).
+# Unverified quota: using the previously supplied Flash / Flash-Lite defaults
+# until the new model-specific RPM, TPM, and RPD values are confirmed in AI Studio.
 LIMITS: dict[str, dict[str, int]] = {
-    MODEL_EXTRACT: {"rpm": 15, "rpd": 1500},
-    MODEL_MAIN: {"rpm": 15, "rpd": 1500},
+    MODEL_EXTRACT: {"rpm": 10, "tpm": 0, "rpd": 50},
+    MODEL_MAIN: {"rpm": 5, "tpm": 0, "rpd": 20},
 }
 
 

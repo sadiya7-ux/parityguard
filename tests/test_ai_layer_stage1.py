@@ -13,7 +13,12 @@ import pytest
 from ai_layer import config
 from ai_layer.adapter import append_cli_adapter
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, extract_rules, validate_citations
-from ai_layer.gemini_client import FakeGeminiClient, GeminiClient, TransientGeminiError
+from ai_layer.gemini_client import (
+    DailyQuotaExceeded,
+    FakeGeminiClient,
+    GeminiClient,
+    TransientGeminiError,
+)
 from ai_layer.prompt_renderer import render_prompt
 from ai_layer.schemas import ExtractedRule, RulesFile
 from tests.fixtures.mock_bundles import (
@@ -198,12 +203,41 @@ def test_fake_client_retry_and_permanent_failure(tmp_path: Path) -> None:
     assert len(fail_client.calls) == config.MAX_RETRIES + 1
 
 
+def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A daily quota 429 is logged and surfaced after one HTTP attempt."""
+    client = GeminiClient(log_path=tmp_path / "daily.jsonl", max_retries=4)
+    attempts: list[str] = []
+    delays: list[float] = []
+
+    def fail(prompt: str, model: str):
+        attempts.append(model)
+        raise TransientGeminiError(429, "GenerateRequestsPerDayPerProjectPerModel quota exhausted")
+
+    monkeypatch.setattr(client, "_call_api", fail)
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+    client.sleep_fn = delays.append
+    with pytest.raises(DailyQuotaExceeded):
+        client.generate(
+            "prompt",
+            config.MODEL_MAIN,
+            arm="A",
+            module="CBACT04C",
+            run_idx=1,
+            step="translate",
+        )
+
+    assert attempts == [config.MODEL_MAIN]
+    assert delays == []
+    record = json.loads((tmp_path / "daily.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert record["quota_exhausted"] == "daily"
+
+
 def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch) -> None:
     """Real GeminiClient refuses unset/TODO model IDs."""
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
     client = GeminiClient()
     with pytest.raises(ValueError, match="TODO"):
-        client.generate("hello", config.MODEL_EXTRACT, arm="C", module="TEST", run_idx=1, step="extract")
+        client.generate("hello", "TODO_MODEL", arm="C", module="TEST", run_idx=1, step="extract")
 
 
 def test_cli_adapter_executes_run_contract(tmp_path: Path) -> None:

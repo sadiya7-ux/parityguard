@@ -32,6 +32,33 @@ class TransientGeminiError(RuntimeError):
         super().__init__(f"HTTP {status_code}: {message}")
 
 
+class DailyQuotaExceeded(TransientGeminiError):
+    """Raised for a Gemini daily request quota 429; this error is never retried."""
+
+
+def _is_daily_quota_exception(exc: Exception) -> bool:
+    status = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    try:
+        status_code = int(status)
+    except (TypeError, ValueError):
+        return False
+    if status_code != 429:
+        return False
+    message = str(exc).lower()
+    markers = (
+        "per day",
+        "per_day",
+        "perday",
+        "requests/day",
+        "requests per day",
+        "daily quota",
+        "daily limit",
+        "quota_day",
+        "quota/day",
+    )
+    return any(marker in message for marker in markers)
+
+
 def _is_retryable_exception(exc: Exception) -> bool:
     """Return True if an exception represents a 429 or transient 5xx error."""
     if isinstance(exc, TransientGeminiError):
@@ -84,6 +111,7 @@ class GeminiClient:
         self.max_retries = max_retries
         self.retry_backoff = retry_backoff
         self._sdk_client: Any = None
+        self._validated_model_catalog = False
 
     def _get_sdk_client(self) -> Any:
         if self._sdk_client is None:
@@ -112,6 +140,14 @@ class GeminiClient:
         output_tokens = int(getattr(usage, "candidates_token_count", 0) or 0)
         return text, prompt_tokens, output_tokens, response
 
+    def _validate_model_catalog(self) -> None:
+        if self._validated_model_catalog:
+            return
+        from ai_layer.model_registry import validate_pinned_models_available
+
+        validate_pinned_models_available(self._get_sdk_client().models.list())
+        self._validated_model_catalog = True
+
     def generate(
         self,
         prompt: str,
@@ -124,6 +160,7 @@ class GeminiClient:
     ) -> GenResult:
         """Call Gemini with exponential backoff + jitter on 429/5xx, logging every attempt."""
         validated_model = validate_model_id(model)
+        self._validate_model_catalog()
         t0 = time.monotonic()
         last_exc: Exception | None = None
 
@@ -165,6 +202,29 @@ class GeminiClient:
                 return result
             except Exception as exc:
                 last_exc = exc
+                if _is_daily_quota_exception(exc):
+                    latency_s = round(time.monotonic() - t0, 4)
+                    _append_call_log(
+                        self.log_path,
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "arm": arm,
+                            "module": module,
+                            "run_idx": run_idx,
+                            "step": step,
+                            "model": validated_model,
+                            "prompt_version": PROMPT_VERSION,
+                            "prompt_tokens": 0,
+                            "output_tokens": 0,
+                            "latency_s": latency_s,
+                            "cost_inr": 0.0,
+                            "attempt": attempt + 1,
+                            "error": str(exc),
+                            "quota_exhausted": "daily",
+                        },
+                        on_call=self.on_call,
+                    )
+                    raise DailyQuotaExceeded(429, str(exc)) from exc
                 if _is_retryable_exception(exc) and attempt < self.max_retries:
                     delay = self.retry_backoff * (2**attempt) + random.uniform(0.0, 0.5)
                     self.sleep_fn(delay)

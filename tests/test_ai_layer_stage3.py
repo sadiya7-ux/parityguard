@@ -16,7 +16,7 @@ from ai_layer.experiments import (
     median_min_max,
     run_experiments,
 )
-from ai_layer.gemini_client import FakeGeminiClient, TransientGeminiError
+from ai_layer.gemini_client import DailyQuotaExceeded, FakeGeminiClient, TransientGeminiError
 from ai_layer.run_arm import RESULTS_DIR_DRYRUN, run_arm
 from ai_layer.schemas import DiffReport
 from tests.fixtures.mock_bundles import FIXTURES_DIR, build_mock_bundle_from_cbl
@@ -89,6 +89,46 @@ def test_budget_persists_across_sessions(tmp_path: Path) -> None:
     assert t2.remaining_calls == 0
     with pytest.raises(BudgetExceeded):
         t2.reserve_call(arm="C", module="M", run_idx=1, step="extract")
+
+
+def test_budget_enforces_per_model_daily_rpd(tmp_path: Path) -> None:
+    tracker = BudgetTracker(
+        tmp_path / "daily_budget.json",
+        call_budget=100,
+        daily_rpd_limits={"flash": 1, "lite": 2},
+    )
+    tracker.reserve_call(arm="A", module="M", run_idx=1, step="translate", model="flash")
+    assert tracker.remaining_daily_calls("flash") == 0
+    assert tracker.remaining_daily_calls("lite") == 2
+    with pytest.raises(BudgetExceeded, match="Daily RPD exhausted"):
+        tracker.reserve_call(arm="B", module="M", run_idx=1, step="translate", model="flash")
+
+
+def test_daily_quota_429_stops_all_arms_and_persists_resume_state(tmp_path: Path) -> None:
+    bundle = build_mock_bundle_from_cbl(FIXTURES_DIR / "ROUNDTEST.cbl")
+
+    class QuotaClient:
+        calls = 0
+
+        def generate(self, prompt, model, **kwargs):
+            self.calls += 1
+            raise DailyQuotaExceeded(429, "requests per day quota exhausted")
+
+    client = QuotaClient()
+    summary = run_experiments(
+        FIXTURES_DIR / "ROUNDTEST.cbl",
+        module="ROUNDTEST",
+        arm="ALL",
+        runs=1,
+        client=client,
+        output_root=tmp_path / "out",
+        sleep_fn=lambda _: None,
+        allow_empty_heldout_for_tests=True,
+    )
+    run_meta = tmp_path / "out" / "ROUNDTEST" / "A" / "run_1" / "run_meta.json"
+    assert client.calls == 1
+    assert list(summary["arms"]) == ["A"]
+    assert json.loads(run_meta.read_text(encoding="utf-8"))["status"] == "BUDGET_STOP"
 
 
 def test_dry_run_isolation_never_touches_real_results(tmp_path: Path) -> None:

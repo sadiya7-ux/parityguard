@@ -261,6 +261,10 @@ def run_experiments(
             raise BudgetExceeded(
                 f"Insufficient budget for --smoke: remaining_calls={budget_tracker.remaining_calls}"
             )
+        if budget_tracker.remaining_daily_calls(validated_model) == 0:
+            raise BudgetExceeded(
+                f"Daily RPD exhausted for model={validated_model!r}; smoke call blocked."
+            )
         est_tokens = max(1, len(bundles[0].numbered_source) // 4) + 500
         est_cost = estimate_cost_inr(validated_model, est_tokens, 1000)
         print(
@@ -284,12 +288,16 @@ def run_experiments(
         active_client = (
             FakeGeminiClient(log_path=base_dir / "call_log.jsonl")
             if dry_run
-            else GeminiClient(log_path=base_dir / "call_log.jsonl")
+            else GeminiClient(
+                log_path=base_dir / "call_log.jsonl",
+                **({"max_retries": 0} if smoke else {}),
+            )
         )
     active_verifier = verifier or (_dryrun_offline_verifier if dry_run else None)
     active_sleep = sleep_fn if sleep_fn is not None else (None if dry_run else time.sleep)
 
     all_metas: list[dict[str, Any]] = []
+    daily_quota_stop = False
     for bundle in bundles:
         hint_text, hint_file = _load_hint(bundle.module_name, hints_dir=hints_dir) if use_hints else (None, None)
         heldout_ids = load_heldout_ids_from_jsonl(
@@ -298,6 +306,8 @@ def run_experiments(
         )
         module_metas: list[dict[str, Any]] = []
         for arm_name in arms:
+            if daily_quota_stop:
+                break
             for run_idx in range(1, runs + 1):
                 run_dir = base_dir / bundle.module_name / arm_name / f"run_{run_idx}"
                 skipped = _should_skip_resume(run_dir, resume=resume, force=force)
@@ -321,6 +331,10 @@ def run_experiments(
                     allow_empty_heldout_for_tests=allow_empty_heldout_for_tests,
                 )
                 module_metas.append(meta)
+                details = meta.get("failure_details") or {}
+                if details.get("error_type") == "DailyQuotaExceeded":
+                    daily_quota_stop = True
+                    break
 
         mod_summary = aggregate_runs(module_metas, base_dir=base_dir, dry_run=dry_run)
         mod_dir = base_dir / bundle.module_name
@@ -330,6 +344,8 @@ def run_experiments(
             _render_summary_md(f"Summary: {bundle.module_name}", mod_summary), encoding="utf-8"
         )
         all_metas.extend(module_metas)
+        if daily_quota_stop:
+            break
 
     overall_summary = aggregate_runs(all_metas, base_dir=base_dir, dry_run=dry_run)
     (base_dir / "summary.json").write_text(json.dumps(overall_summary, indent=2) + "\n", encoding="utf-8")

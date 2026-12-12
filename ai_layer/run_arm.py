@@ -25,6 +25,7 @@ from ai_layer.config import (
 )
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, extract_rules
 from ai_layer.guards import HeldOutLeakError, guard_outgoing_prompt
+from ai_layer.gemini_client import DailyQuotaExceeded, FakeGeminiClient
 from ai_layer.repair import repair
 from ai_layer.schemas import ArmName, DiffReport, GenResult, ModuleBundle, RunStatus
 from ai_layer.translate import translate
@@ -80,7 +81,13 @@ class _TrackedClientProxy:
         )
 
         if self._budget is not None:
-            self._budget.reserve_call(arm=arm, module=module, run_idx=run_idx, step=step)
+            self._budget.reserve_call(
+                arm=arm,
+                module=module,
+                run_idx=run_idx,
+                step=step,
+                model="" if isinstance(self._inner, FakeGeminiClient) else model,
+            )
 
         if self._call_count > 0 and self._sleep_fn is not None and self._request_interval > 0:
             self._sleep_fn(self._request_interval)
@@ -324,7 +331,7 @@ def run_arm(
         else:
             raise ValueError(f"Unknown arm: {arm!r}")
 
-    except (BudgetExceeded, InputTokenLimitError) as exc:
+    except (BudgetExceeded, InputTokenLimitError, DailyQuotaExceeded) as exc:
         status = "BUDGET_STOP"
         failure_details = {
             "error_type": type(exc).__name__,
