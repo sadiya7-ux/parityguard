@@ -17,6 +17,7 @@ from ai_layer.config import (
     MODEL_EXTRACT,
     MODEL_MAIN,
     PROMPT_VERSION,
+    REPO_ROOT,
     RESULTS_DIR,
     TEMPERATURE,
     TOP_P,
@@ -187,6 +188,22 @@ def run_arm(
 ) -> dict[str, Any]:
     """Execute one run of Arm A, B, or C, persist all artifacts, and return run_meta."""
     t0 = time.monotonic()
+    if heldout_ids is None:
+        from ai_layer.guards import load_heldout_ids_from_jsonl
+
+        real_inputs = REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl"
+        if real_inputs.is_file():
+            heldout_ids = load_heldout_ids_from_jsonl(
+                real_inputs,
+                allow_empty_for_tests=allow_empty_heldout_for_tests,
+            )
+        elif bundle.status in ("unsupported", "incomplete"):
+            heldout_ids = []
+        else:
+            heldout_ids = load_heldout_ids_from_jsonl(
+                real_inputs,
+                allow_empty_for_tests=allow_empty_heldout_for_tests,
+            )
     base_dir = output_root or (RESULTS_DIR_DRYRUN if dry_run else RESULTS_DIR)
     run_dir = base_dir / bundle.module_name / arm / f"run_{run_idx}"
     run_dir.mkdir(parents=True, exist_ok=True)

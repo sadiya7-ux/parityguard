@@ -55,13 +55,22 @@ def _parse_pic(name: str, pic: str, usage: str = "DISPLAY") -> tuple[bool, int, 
     return signed, int_digits, dec_digits, length
 
 
-def cobc_preprocess(cbl_path: Path) -> str:
+def cobc_preprocess(
+    cbl_path: Path,
+    *,
+    copybook_dirs: list[Path] | None = None,
+) -> str:
     """Run `cobc -E` and return compiler-expanded source."""
     cobc = shutil.which("cobc")
     if cobc is None:
         raise RuntimeError("GnuCOBOL compiler 'cobc' not found on PATH")
+    dirs = list(copybook_dirs or [COPYBOOK_DIR])
+    cmd = [cobc, "-E"]
+    for directory in dirs:
+        cmd.extend(["-I", str(directory)])
+    cmd.append(str(cbl_path))
     proc = subprocess.run(
-        [cobc, "-E", "-I", str(COPYBOOK_DIR), str(cbl_path)],
+        cmd,
         capture_output=True,
         text=True,
     )
@@ -72,7 +81,11 @@ def cobc_preprocess(cbl_path: Path) -> str:
     return proc.stdout
 
 
-def build_real_module_bundle(cbl_path: str | Path) -> ModuleBundle:
+def build_real_module_bundle(
+    cbl_path: str | Path,
+    *,
+    copybook_dirs: list[Path] | None = None,
+) -> ModuleBundle:
     """Build a ModuleBundle from real `cobc -E` output and MODULE_SPECS."""
     path = Path(cbl_path)
     if not path.is_absolute():
@@ -80,7 +93,7 @@ def build_real_module_bundle(cbl_path: str | Path) -> ModuleBundle:
     if not path.is_file():
         raise FileNotFoundError(path)
 
-    expanded = cobc_preprocess(path)
+    expanded = cobc_preprocess(path, copybook_dirs=copybook_dirs)
     raw_pid = _PID_RE.search(expanded)
     module_name = raw_pid.group(1).upper() if raw_pid else path.stem.upper()
 

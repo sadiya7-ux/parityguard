@@ -67,26 +67,37 @@ def _discover_bundles_from_input(
 ) -> list[ModuleBundle]:
     """Discover real ModuleBundles using cobc preprocessing and MODULE_SPECS."""
     from ai_layer.ingest import build_real_module_bundle
+    from cobol.schemas import COPYBOOK_DIR
 
     cbl_files: list[Path] = []
+    extra_copybook_dirs: list[Path] = [COPYBOOK_DIR]
+    zip_temp: tempfile.TemporaryDirectory[str] | None = None
     if input_path.is_file() and input_path.suffix.lower() == ".zip":
-        tmp_dir = Path(tempfile.mkdtemp(prefix="pg_zip_"))
+        zip_temp = tempfile.TemporaryDirectory(prefix="pg_zip_")
+        tmp_dir = Path(zip_temp.name)
         with zipfile.ZipFile(input_path, "r") as zf:
             zf.extractall(tmp_dir)
         cbl_files = _collect_cbl_files(tmp_dir, recursive=True)
+        extra_copybook_dirs.insert(0, tmp_dir)
     elif input_path.is_file():
         cbl_files = [input_path]
+        extra_copybook_dirs.insert(0, input_path.parent)
     elif input_path.is_dir():
         cbl_files = _collect_cbl_files(input_path, recursive=False)
+        extra_copybook_dirs.insert(0, input_path)
     else:
         raise FileNotFoundError(f"Input path does not exist: {input_path}")
 
     bundles: list[ModuleBundle] = []
-    for cbl in cbl_files:
-        b = build_real_module_bundle(cbl)
-        if module_filter and b.module_name.upper() != module_filter.strip().upper():
-            continue
-        bundles.append(b)
+    try:
+        for cbl in cbl_files:
+            b = build_real_module_bundle(cbl, copybook_dirs=extra_copybook_dirs)
+            if module_filter and b.module_name.upper() != module_filter.strip().upper():
+                continue
+            bundles.append(b)
+    finally:
+        if zip_temp is not None:
+            zip_temp.cleanup()
     return bundles
 
 
