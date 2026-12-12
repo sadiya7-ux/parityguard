@@ -65,44 +65,25 @@ def _discover_bundles_from_input(
     input_path: Path,
     module_filter: str | None = None,
 ) -> list[ModuleBundle]:
-    """Temporary ingestion adapter using tests/fixtures/mock_bundles.
-
-    TODO: Replace with the shared ingestion + analysis.json + io_contract.json pipeline
-    once owned and implemented by teammates.
-    """
-    from cobol.schemas import SUPPORTED_MODULES
-    from tests.fixtures.mock_bundles import (
-        COPYBOOK_DIR,
-        FIXTURES_DIR,
-        build_carddemo_mock_bundle,
-        build_mock_bundle_from_cbl,
-    )
+    """Discover real ModuleBundles using cobc preprocessing and MODULE_SPECS."""
+    from ai_layer.ingest import build_real_module_bundle
 
     cbl_files: list[Path] = []
-    extra_copybook_dirs: list[Path] = [COPYBOOK_DIR, FIXTURES_DIR]
-
     if input_path.is_file() and input_path.suffix.lower() == ".zip":
         tmp_dir = Path(tempfile.mkdtemp(prefix="pg_zip_"))
         with zipfile.ZipFile(input_path, "r") as zf:
             zf.extractall(tmp_dir)
         cbl_files = _collect_cbl_files(tmp_dir, recursive=True)
-        extra_copybook_dirs.insert(0, tmp_dir)
     elif input_path.is_file():
         cbl_files = [input_path]
-        extra_copybook_dirs.insert(0, input_path.parent)
     elif input_path.is_dir():
         cbl_files = _collect_cbl_files(input_path, recursive=False)
-        extra_copybook_dirs.insert(0, input_path)
     else:
         raise FileNotFoundError(f"Input path does not exist: {input_path}")
 
     bundles: list[ModuleBundle] = []
     for cbl in cbl_files:
-        stem = cbl.stem.upper()
-        if stem in SUPPORTED_MODULES:
-            b = build_carddemo_mock_bundle(stem)
-        else:
-            b = build_mock_bundle_from_cbl(cbl, copybook_dirs=extra_copybook_dirs)
+        b = build_real_module_bundle(cbl)
         if module_filter and b.module_name.upper() != module_filter.strip().upper():
             continue
         bundles.append(b)
