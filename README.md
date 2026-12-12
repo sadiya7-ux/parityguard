@@ -139,6 +139,10 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
   ```bash
   .venv/bin/python -m ai_layer.experiments --input cobol/CBACT04C.cbl --module CBACT04C --arm A --runs 1 --smoke
   ```
+- **Live pipeline run with a per-invocation API-attempt cap**:
+  ```bash
+  .venv/bin/python run_eval.py --module CBACT04C --arm C --live --max-calls 8
+  ```
 - **Full run & two-day resume** (sleeps `REQUEST_INTERVAL` between calls; skips `PARITY`/`MISMATCH`/`EXEC_ERROR`/`UNVERIFIED`/`UNSUPPORTED`, reruns `API_ERROR`/`BUDGET_STOP`):
   ```bash
   .venv/bin/python -m ai_layer.experiments --input cobol/ --all --arm ALL --runs 5 --yes

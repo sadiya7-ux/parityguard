@@ -46,9 +46,13 @@ class BudgetTracker:
         call_budget: int = CALL_BUDGET,
         dry_run: bool = False,
         daily_rpd_limits: dict[str, int] | None = None,
+        run_call_cap: int | None = None,
     ) -> None:
+        if run_call_cap is not None and run_call_cap < 0:
+            raise ValueError("run_call_cap must be non-negative.")
         self.budget_path = budget_path or (RESULTS_DIR / "budget.json")
         self.call_budget = call_budget
+        self.run_call_cap = run_call_cap
         self.dry_run = dry_run
         self.daily_rpd_limits = (
             {}
@@ -62,6 +66,7 @@ class BudgetTracker:
         )
         self.model_limits = {model: dict(limits) for model, limits in LIMITS.items()}
         self._ensure_initialized()
+        self._run_start_used_calls = self.used_calls
 
     def _ensure_initialized(self) -> None:
         if not self.budget_path.exists():
@@ -108,7 +113,11 @@ class BudgetTracker:
 
     @property
     def remaining_calls(self) -> int:
-        return max(0, self.call_budget - self.used_calls)
+        global_remaining = max(0, self.call_budget - self.used_calls)
+        if self.run_call_cap is None:
+            return global_remaining
+        run_used = max(0, self.used_calls - self._run_start_used_calls)
+        return min(global_remaining, max(0, self.run_call_cap - run_used))
 
     @staticmethod
     def _quota_date(timestamp: str | None = None) -> str:
@@ -144,6 +153,12 @@ class BudgetTracker:
         state = self._read_state()
         used = int(state.get("used_calls", 0))
         budget = min(int(state.get("call_budget", self.call_budget)), self.call_budget)
+        run_used = max(0, used - self._run_start_used_calls)
+        if self.run_call_cap is not None and run_used >= self.run_call_cap:
+            raise BudgetExceeded(
+                f"Run call cap exceeded: used_calls={run_used} >= run_call_cap={self.run_call_cap} "
+                f"(blocked before {module}/{arm}/run_{run_idx}/{step})"
+            )
         if model and self.remaining_daily_calls(model) == 0:
             raise BudgetExceeded(
                 f"Daily RPD exhausted for model={model!r} on {self._quota_date()}; "

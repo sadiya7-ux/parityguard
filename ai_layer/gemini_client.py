@@ -8,7 +8,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Literal, Protocol
 
 from ai_layer.config import (
     CALL_LOG_PATH,
@@ -35,6 +35,18 @@ class TransientGeminiError(RuntimeError):
 
 class DailyQuotaExceeded(TransientGeminiError):
     """Raised for a Gemini daily request quota 429; this error is never retried."""
+
+
+class CallBudget(Protocol):
+    def reserve_call(
+        self,
+        *,
+        arm: str,
+        module: str,
+        run_idx: int,
+        step: str,
+        model: str = "",
+    ) -> int: ...
 
 
 def _is_daily_quota_exception(exc: Exception) -> bool:
@@ -118,6 +130,7 @@ class GeminiClient:
         self.retry_backoff = retry_backoff
         self._sdk_client: Any = None
         self._validated_model_catalog = False
+        self.api_attempts = 0
 
     def _get_sdk_client(self) -> Any:
         if self._sdk_client is None:
@@ -163,6 +176,7 @@ class GeminiClient:
         module: str,
         run_idx: int,
         step: str,
+        budget_tracker: CallBudget | None = None,
     ) -> GenResult:
         """Call Gemini with exponential backoff + jitter on 429/5xx, logging every attempt."""
         validated_model = validate_model_id(model)
@@ -171,6 +185,15 @@ class GeminiClient:
         last_exc: Exception | None = None
 
         for attempt in range(self.max_retries + 1):
+            if budget_tracker is not None:
+                budget_tracker.reserve_call(
+                    arm=arm,
+                    module=module,
+                    run_idx=run_idx,
+                    step=step,
+                    model=validated_model,
+                )
+            self.api_attempts += 1
             try:
                 text, p_tok, o_tok, raw = self._call_api(prompt, validated_model)
                 latency_s = round(time.monotonic() - t0, 4)
@@ -209,8 +232,8 @@ class GeminiClient:
                 return result
             except Exception as exc:
                 last_exc = exc
+                latency_s = round(time.monotonic() - t0, 4)
                 if _is_daily_quota_exception(exc):
-                    latency_s = round(time.monotonic() - t0, 4)
                     _append_call_log(
                         self.log_path,
                         {
@@ -234,10 +257,29 @@ class GeminiClient:
                     )
                     raise DailyQuotaExceeded(429, str(exc)) from exc
                 if _is_retryable_exception(exc) and attempt < self.max_retries:
+                    _append_call_log(
+                        self.log_path,
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "arm": arm,
+                            "module": module,
+                            "run_idx": run_idx,
+                            "step": step,
+                            "model": validated_model,
+                            "prompt_version": PROMPT_VERSION,
+                            "prompt_tokens": 0,
+                            "output_tokens": 0,
+                            "latency_s": latency_s,
+                            "cost_inr": 0.0,
+                            "attempt": attempt + 1,
+                            "error": str(exc),
+                        },
+                        on_call=self.on_call,
+                        client=self.client_type,
+                    )
                     delay = self.retry_backoff * (2**attempt) + random.uniform(0.0, 0.5)
                     self.sleep_fn(delay)
                     continue
-                latency_s = round(time.monotonic() - t0, 4)
                 _append_call_log(
                     self.log_path,
                     {
@@ -416,6 +458,27 @@ class FakeGeminiClient:
                 return result
             except Exception as exc:
                 if _is_retryable_exception(exc) and attempt < self.max_retries:
+                    _append_call_log(
+                        self.log_path,
+                        {
+                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "arm": arm,
+                            "module": module,
+                            "run_idx": run_idx,
+                            "step": step,
+                            "model": model,
+                            "prompt_version": PROMPT_VERSION,
+                            "prompt_tokens": 0,
+                            "output_tokens": 0,
+                            "latency_s": round(time.monotonic() - t0, 4),
+                            "cost_inr": 0.0,
+                            "attempt": attempt + 1,
+                            "error": str(exc),
+                            "fake": True,
+                        },
+                        on_call=self.on_call,
+                        client=self.client_type,
+                    )
                     delay = self.retry_backoff * (2**attempt)
                     self.sleep_delays.append(delay)
                     self.sleep_fn(delay)

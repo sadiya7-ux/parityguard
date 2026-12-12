@@ -57,9 +57,16 @@ class _TrackedClientProxy:
         self._sleep_fn = sleep_fn
         self._request_interval = request_interval
         self._call_count = 0
+        self._api_attempts_start = int(getattr(inner, "api_attempts", 0))
         self.tokens_in = 0
         self.tokens_out = 0
         self.cost_inr = 0.0
+
+    @property
+    def api_attempts(self) -> int:
+        if getattr(self._inner, "client_type", "fake") != "gemini":
+            return 0
+        return max(0, int(getattr(self._inner, "api_attempts", 0)) - self._api_attempts_start)
 
     def generate(
         self,
@@ -80,15 +87,6 @@ class _TrackedClientProxy:
             allow_empty_heldout_for_tests=self._allow_empty_heldout,
         )
 
-        if self._budget is not None and getattr(self._inner, "client_type", "fake") == "gemini":
-            self._budget.reserve_call(
-                arm=arm,
-                module=module,
-                run_idx=run_idx,
-                step=step,
-                model=model,
-            )
-
         if self._call_count > 0 and self._sleep_fn is not None and self._request_interval > 0:
             self._sleep_fn(self._request_interval)
         self._call_count += 1
@@ -96,14 +94,21 @@ class _TrackedClientProxy:
         self._run_dir.mkdir(parents=True, exist_ok=True)
         (self._run_dir / f"prompt_{step}.txt").write_text(effective_prompt, encoding="utf-8")
 
-        res: GenResult = self._inner.generate(
-            effective_prompt,
-            model,
-            arm=arm,
-            module=module,
-            run_idx=run_idx,
-            step=step,
-        )
+        generation_kwargs = {
+            "arm": arm,
+            "module": module,
+            "run_idx": run_idx,
+            "step": step,
+        }
+        if getattr(self._inner, "client_type", "fake") == "gemini":
+            res: GenResult = self._inner.generate(
+                effective_prompt,
+                model,
+                **generation_kwargs,
+                budget_tracker=self._budget,
+            )
+        else:
+            res = self._inner.generate(effective_prompt, model, **generation_kwargs)
         self.tokens_in += res.prompt_tokens
         self.tokens_out += res.output_tokens
         self.cost_inr = round(self.cost_inr + res.cost_inr, 6)
@@ -378,7 +383,7 @@ def run_arm(
         "tokens_in": proxy.tokens_in,
         "tokens_out": proxy.tokens_out,
         "tokens_total": proxy.tokens_in + proxy.tokens_out,
-        "gemini_calls": proxy._call_count,
+        "gemini_calls": proxy.api_attempts,
         "cost_inr": proxy.cost_inr,
         "wall_time_s": wall_time_s,
         "repair_attempts": repair_attempts,

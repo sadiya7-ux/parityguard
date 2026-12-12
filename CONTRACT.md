@@ -43,7 +43,14 @@ Files: `data/work/<MODULE>_cobol_out.jsonl` and `data/work/<MODULE>_python_out.j
   "repair_attempts": 2,
   "repair_set_mismatches": 0,
   "heldout_mismatches": 0,
+  "field_diffs": {
+    "total_fields_checked": 0,
+    "field_mismatches": 0,
+    "repair_field_mismatches": 0,
+    "heldout_field_mismatches": 0
+  },
   "seconds": 312.4,
+  "model_time_s": 280.1,
   "tokens_in": 41000,
   "tokens_out": 9000,
   "cost_inr": 0.0,
@@ -53,12 +60,13 @@ Files: `data/work/<MODULE>_cobol_out.jsonl` and `data/work/<MODULE>_python_out.j
 ```
 Allowed values:
 - `arm`: `"A"`, `"B"` or `"C"`
-- `status`: `"VERIFIED"`, `"UNVERIFIED"`, `"DRY_RUN_PARITY"` or `"DRY_RUN_UNVERIFIED"`
+- `status`: `"VERIFIED"`, `"UNVERIFIED"`, `"DRY_RUN_PARITY"`, `"DRY_RUN_UNVERIFIED"`, `"API_ERROR"`, `"BUDGET_STOP"`, `"EXEC_ERROR"` or `"UNSUPPORTED"`
 - `dry_run`: `true` for fake-client or fixture runs; `false` only for real Gemini runs
 - `client`: `"fake"` or `"gemini"`
 - `model_id`: Gemini model ID, or `""` for dry-run/fixture runs
 - `verifier_mode`: `"real"` or `"fixture"`
-- `reason`: `heldout_pass`, `repair_exhausted`, `heldout_fail`, `compile_error`, `api_error`
+- `reason`: `heldout_pass`, `repair_exhausted`, `heldout_fail`, `compile_error`, `api_error`, `budget_stop`, `daily_quota_exceeded` or `unsupported`
+- `gemini_calls`: actual generation API attempts, including bounded retries
 
 ## 5. Function signatures
 Arbaaz, `llm/gemini_client.py`:
