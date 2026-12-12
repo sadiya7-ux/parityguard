@@ -1,0 +1,402 @@
+{
+  "report_type": "seeded_fault_study",
+  "summary_text": "20 of 20 caught",
+  "score_text": "20 of 20",
+  "total_mutants": 20,
+  "caught_count": 20,
+  "missed_count": 0,
+  "catch_rate": 1.0,
+  "target_threshold": 18,
+  "target_met": true,
+  "compiler": "cobc (GnuCOBOL) 3.2+svn.5686 (-std=ibm)",
+  "by_category": {
+    "rounding_mode": {
+      "caught": 7,
+      "total": 7
+    },
+    "sign": {
+      "caught": 6,
+      "total": 6
+    },
+    "overflow": {
+      "caught": 7,
+      "total": 7
+    }
+  },
+  "by_module": {
+    "CBACT04C": {
+      "caught": 13,
+      "total": 13
+    },
+    "CBTRN02C": {
+      "caught": 4,
+      "total": 4
+    },
+    "CBTRN03C": {
+      "caught": 3,
+      "total": 3
+    }
+  },
+  "mutants": [
+    {
+      "mutant_id": "M01",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use ROUND_HALF_UP instead of COBOL truncation (ROUND_DOWN) on WS-MONTHLY-INT",
+      "caught": true,
+      "field_mismatches": 271,
+      "repair_field_mismatches": 165,
+      "heldout_field_mismatches": 106,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 13,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "9999999.99",
+        "python": "10000000.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M02",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use Python default ROUND_HALF_EVEN (banker's rounding) instead of ROUND_DOWN",
+      "caught": true,
+      "field_mismatches": 232,
+      "repair_field_mismatches": 142,
+      "heldout_field_mismatches": 90,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 13,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "9999999.99",
+        "python": "10000000.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M03",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use ROUND_CEILING instead of ROUND_DOWN on WS-MONTHLY-INT",
+      "caught": true,
+      "field_mismatches": 227,
+      "repair_field_mismatches": 137,
+      "heldout_field_mismatches": 90,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 9,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "8333.33",
+        "python": "8333.34",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M04",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use ROUND_FLOOR instead of ROUND_DOWN (diverges on negative fractions)",
+      "caught": true,
+      "field_mismatches": 239,
+      "repair_field_mismatches": 140,
+      "heldout_field_mismatches": 99,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 10,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "-8333.33",
+        "python": "-8333.34",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M05",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use ROUND_UP (away from zero) instead of ROUND_DOWN",
+      "caught": true,
+      "field_mismatches": 466,
+      "repair_field_mismatches": 277,
+      "heldout_field_mismatches": 189,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 9,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "8333.33",
+        "python": "8333.34",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M06",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Use Python float arithmetic instead of Decimal in 1300-COMPUTE-INTEREST",
+      "caught": true,
+      "field_mismatches": 229,
+      "repair_field_mismatches": 141,
+      "heldout_field_mismatches": 88,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 13,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "9999999.99",
+        "python": "10000000.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M07",
+      "module": "CBACT04C",
+      "category": "rounding_mode",
+      "description": "Quantize (TRAN-CAT-BAL / 1200) to 2 decimals before multiplying by DIS-INT-RATE",
+      "caught": true,
+      "field_mismatches": 424,
+      "repair_field_mismatches": 246,
+      "heldout_field_mismatches": 178,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 11,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "0.08",
+        "python": "0.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M08",
+      "module": "CBACT04C",
+      "category": "sign",
+      "description": "Treat WS-MONTHLY-INT as unsigned PIC 9(09)V99 (drop minus sign)",
+      "caught": true,
+      "field_mismatches": 240,
+      "repair_field_mismatches": 141,
+      "heldout_field_mismatches": 99,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 10,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "-8333.33",
+        "python": "8333.33",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M09",
+      "module": "CBACT04C",
+      "category": "sign",
+      "description": "Ignore negative sign on TRAN-CAT-BAL (use abs(bal))",
+      "caught": true,
+      "field_mismatches": 223,
+      "repair_field_mismatches": 134,
+      "heldout_field_mismatches": 89,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 10,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "-8333.33",
+        "python": "8333.33",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M10",
+      "module": "CBACT04C",
+      "category": "sign",
+      "description": "Use Python int floor-modulo wrap on cents on overflow instead of COBOL magnitude truncation",
+      "caught": true,
+      "field_mismatches": 40,
+      "repair_field_mismatches": 25,
+      "heldout_field_mismatches": 15,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 19,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "-333324999.91",
+        "python": "666675000.09",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M11",
+      "module": "CBTRN02C",
+      "category": "sign",
+      "description": "Add abs(DALYTRAN-AMT) instead of signed DALYTRAN-AMT to ACCT-CURR-CYC-DEBIT",
+      "caught": true,
+      "field_mismatches": 84,
+      "repair_field_mismatches": 50,
+      "heldout_field_mismatches": 34,
+      "sample_diff": {
+        "module": "CBTRN02C",
+        "id": 12,
+        "field": "ACCT-CURR-CYC-DEBIT",
+        "cobol": "-50.00",
+        "python": "50.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M12",
+      "module": "CBTRN02C",
+      "category": "sign",
+      "description": "Add ACCT-CURR-CYC-DEBIT instead of subtracting it in WS-TEMP-BAL check",
+      "caught": true,
+      "field_mismatches": 255,
+      "repair_field_mismatches": 160,
+      "heldout_field_mismatches": 95,
+      "sample_diff": {
+        "module": "CBTRN02C",
+        "id": 5,
+        "field": "WS-VALIDATION-FAIL-REASON",
+        "cobol": "0",
+        "python": "102",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M13",
+      "module": "CBTRN03C",
+      "category": "sign",
+      "description": "Place minus sign adjacent to digits instead of fixed leading col in PIC +ZZZ,ZZZ,ZZZ.ZZ",
+      "caught": true,
+      "field_mismatches": 346,
+      "repair_field_mismatches": 212,
+      "heldout_field_mismatches": 134,
+      "sample_diff": {
+        "module": "CBTRN03C",
+        "id": 13,
+        "field": "REPT-GRAND-TOTAL",
+        "cobol": "-        250.25",
+        "python": "        -250.25",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M14",
+      "module": "CBACT04C",
+      "category": "overflow",
+      "description": "Omit PIC S9(09)V99 overflow truncation on WS-MONTHLY-INT (keep all digits)",
+      "caught": true,
+      "field_mismatches": 97,
+      "repair_field_mismatches": 58,
+      "heldout_field_mismatches": 39,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 6,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "0.00",
+        "python": "-0.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M15",
+      "module": "CBACT04C",
+      "category": "overflow",
+      "description": "Truncate WS-MONTHLY-INT to 8 integer digits PIC S9(08)V99 instead of 9",
+      "caught": true,
+      "field_mismatches": 75,
+      "repair_field_mismatches": 44,
+      "heldout_field_mismatches": 31,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 18,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "333324999.91",
+        "python": "33324999.91",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M16",
+      "module": "CBACT04C",
+      "category": "overflow",
+      "description": "Truncate WS-MONTHLY-INT to 10 integer digits PIC S9(10)V99 instead of 9",
+      "caught": true,
+      "field_mismatches": 88,
+      "repair_field_mismatches": 51,
+      "heldout_field_mismatches": 37,
+      "sample_diff": {
+        "module": "CBACT04C",
+        "id": 18,
+        "field": "WS-MONTHLY-INT",
+        "cobol": "333324999.91",
+        "python": "8333324999.91",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M17",
+      "module": "CBTRN02C",
+      "category": "overflow",
+      "description": "Omit PIC S9(09)V99 truncation on WS-TEMP-BAL before credit-limit check",
+      "caught": true,
+      "field_mismatches": 40,
+      "repair_field_mismatches": 20,
+      "heldout_field_mismatches": 20,
+      "sample_diff": {
+        "module": "CBTRN02C",
+        "id": 7,
+        "field": "WS-VALIDATION-FAIL-REASON",
+        "cobol": "0",
+        "python": "102",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M18",
+      "module": "CBTRN02C",
+      "category": "overflow",
+      "description": "Omit PIC S9(10)V99 overflow truncation on ACCT-CURR-BAL",
+      "caught": true,
+      "field_mismatches": 8,
+      "repair_field_mismatches": 4,
+      "heldout_field_mismatches": 4,
+      "sample_diff": {
+        "module": "CBTRN02C",
+        "id": 11,
+        "field": "ACCT-CURR-BAL",
+        "cobol": "40.00",
+        "python": "10000000040.00",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M19",
+      "module": "CBTRN03C",
+      "category": "overflow",
+      "description": "Omit PIC S9(09)V99 truncation on WS-PAGE-TOTAL and WS-GRAND-TOTAL",
+      "caught": true,
+      "field_mismatches": 226,
+      "repair_field_mismatches": 124,
+      "heldout_field_mismatches": 102,
+      "sample_diff": {
+        "module": "CBTRN03C",
+        "id": 6,
+        "field": "WS-PAGE-TOTAL",
+        "cobol": "999999999.97",
+        "python": "2999999999.97",
+        "match": false
+      }
+    },
+    {
+      "mutant_id": "M20",
+      "module": "CBTRN03C",
+      "category": "overflow",
+      "description": "Truncate EOF WS-GRAND-TOTAL to 8 integer digits PIC S9(08)V99 instead of 9",
+      "caught": true,
+      "field_mismatches": 228,
+      "repair_field_mismatches": 128,
+      "heldout_field_mismatches": 100,
+      "sample_diff": {
+        "module": "CBTRN03C",
+        "id": 4,
+        "field": "WS-GRAND-TOTAL",
+        "cobol": "999999999.99",
+        "python": "99999999.99",
+        "match": false
+      }
+    }
+  ]
+}

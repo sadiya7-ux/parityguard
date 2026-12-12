@@ -28,7 +28,7 @@ ParityGuard translates COBOL to Python, runs both versions on the same test inpu
 5. Copy `.env.example` to `.env` and add your own Gemini API key. Never commit `.env`.
 
 ## Module Compilation Status (Hour 2 Gate)
-All 3 unmodified AWS CardDemo batch modules compile cleanly in GnuCOBOL 3.2 (`-std=ibm`) using the copybooks in `cobol/copybooks/`:
+All 3 unmodified AWS CardDemo batch modules compile cleanly in GnuCOBOL 3.2 (`-std=ibm`) using the copybooks in `cobol/copybooks/`, preprocess via `cobc -E` (`ai_layer.ingest.build_real_module_bundle`), and pass end-to-end through `cobol/verify.py`, `ai_layer.adapter.evaluate`, and `pipeline.orchestrator.run_pipeline` across `repair` (300), `heldout` (200), and full (500) splits with 0 mismatches:
 - `cobol/CBACT04C.cbl` — Batch interest calculator (**PASS**, compiled as loadable module `-m` driven by `cobol/harnesses/CBACT04C_BATCH.cbl`)
 - `cobol/CBTRN02C.cbl` — Daily transaction validation & posting (**PASS**)
 - `cobol/CBTRN03C.cbl` — Transaction detail report (**PASS**)
@@ -78,13 +78,17 @@ All numeric JSON values are strings (never floats).
   - Outputs: `DETAIL-COUNT`, `ACCOUNT-TOTAL-COUNT`, `WS-ACCOUNT-TOTAL` (`PIC S9(09)V99`), `WS-PAGE-TOTAL` (`PIC S9(09)V99`), `WS-GRAND-TOTAL` (`PIC S9(09)V99`), `REPT-GRAND-TOTAL` (`PIC +ZZZ,ZZZ,ZZZ.ZZ`)
 
 ## Seeded-Fault Mutant Study (`cobol/mutants.py`)
+Saved JSON report for UI/evidence reporting: [`docs/evidence/mutant_study.json`](docs/evidence/mutant_study.json).
+
 Verified against GnuCOBOL 3.2 (`-std=ibm`) across all 3 modules (`500` records per module, `300` repair + `200` held-out):
-- **Total caught:** **20 of 20**
+- **Total caught:** **20 of 20 caught**
   - `rounding_mode`: **7 of 7** (`ROUND_HALF_UP`, `ROUND_HALF_EVEN`, `ROUND_CEILING`, `ROUND_FLOOR`, `ROUND_UP`, float arithmetic, intermediate division quantization)
   - `sign`: **6 of 6** (unsigned output, `abs(bal)`, modulo-wrap sign flip on negative overflow, `abs(amt)` debit accumulation, inverted debit subtraction in `WS-TEMP-BAL`, floating sign placement in `PIC +ZZZ,ZZZ,ZZZ.ZZ`)
   - `overflow`: **7 of 7** (omitted `PIC S9(09)V99` truncation on `WS-MONTHLY-INT`, 8-digit/10-digit wrong PIC width, omitted `WS-TEMP-BAL` truncation, omitted `ACCT-CURR-BAL` truncation, omitted `WS-PAGE-TOTAL`/`WS-GRAND-TOTAL` truncation, 8-digit wrong report total PIC)
 
 ## Oracle Risk: IBM Enterprise COBOL vs. GnuCOBOL 3.2 (`cobol/oracle_risk.py`)
+Saved report artifacts: [`docs/evidence/oracle_risk.json`](docs/evidence/oracle_risk.json) and [`docs/evidence/oracle_risk.md`](docs/evidence/oracle_risk.md).
+
 GnuCOBOL is **not** IBM z/OS Enterprise COBOL. We evaluated 10 hand-derived boundary cases (`cobol/harnesses/ORACLE_RISK.cbl`) comparing IBM Enterprise COBOL rules against GnuCOBOL 3.2 (`-std=ibm` and `-std=default`). **6 of 10 agree; 4 disagree honestly under `-std=ibm`:**
 
 | Case | Category | Description | IBM Enterprise COBOL Expected | GnuCOBOL `-std=ibm` Observed | Status |

@@ -4,17 +4,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from cobol.compiler import find_cobc
 from cobol.runner import run_cobol
-from cobol.schemas import REPO_ROOT
+from cobol.schemas import REPO_ROOT, SUPPORTED_MODULES
 from cobol.verify import verify_python_file
 from generator.test_generator import generate_inputs
 
 REF_DIR = REPO_ROOT / "cobol" / "reference"
+DEFAULT_MUTANT_JSON = REPO_ROOT / "docs" / "evidence" / "mutant_study.json"
 
 
 @dataclass(frozen=True)
@@ -323,23 +326,49 @@ def run_mutant_study() -> dict[str, Any]:
             )
 
     caught_count = sum(1 for r in results if r["caught"])
+    missed_count = len(results) - caught_count
     by_category: dict[str, dict[str, int]] = {}
     for cat in ("rounding_mode", "sign", "overflow"):
         sub = [r for r in results if r["category"] == cat]
         by_category[cat] = {"caught": sum(1 for r in sub if r["caught"]), "total": len(sub)}
 
+    by_module: dict[str, dict[str, int]] = {}
+    for mod in SUPPORTED_MODULES:
+        sub = [r for r in results if r["module"] == mod]
+        by_module[mod] = {"caught": sum(1 for r in sub if r["caught"]), "total": len(sub)}
+
+    compiler_line = "GnuCOBOL (-std=ibm)"
+    try:
+        ver_proc = subprocess.run([find_cobc(), "--version"], capture_output=True, text=True)
+        if ver_proc.returncode == 0 and ver_proc.stdout.strip():
+            compiler_line = f"{ver_proc.stdout.splitlines()[0].strip()} (-std=ibm)"
+    except Exception:
+        pass
+
     return {
+        "report_type": "seeded_fault_study",
+        "summary_text": f"{caught_count} of {len(results)} caught",
+        "score_text": f"{caught_count} of {len(results)}",
         "total_mutants": len(results),
         "caught_count": caught_count,
-        "score_text": f"{caught_count} of {len(results)}",
+        "missed_count": missed_count,
+        "catch_rate": round(caught_count / len(results), 4) if results else 0.0,
+        "target_threshold": 18,
+        "target_met": caught_count >= 18,
+        "compiler": compiler_line,
         "by_category": by_category,
+        "by_module": by_module,
         "mutants": results,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run ParityGuard 20 seeded-fault mutant study.")
-    parser.add_argument("--json-out", default=None, help="Optional path to write JSON report")
+    parser.add_argument(
+        "--json-out",
+        default=str(DEFAULT_MUTANT_JSON),
+        help="Path to write JSON report (default: docs/evidence/mutant_study.json; pass '' to skip)",
+    )
     args = parser.parse_args(argv)
 
     study = run_mutant_study()
@@ -348,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(study, indent=2) + "\n", encoding="utf-8")
 
-    print(f"ParityGuard Mutant Study: {study['score_text']} caught")
+    print(f"ParityGuard Mutant Study: {study['summary_text']}")
     for cat, counts in study["by_category"].items():
         print(f"  {cat}: {counts['caught']} of {counts['total']}")
     print("")
