@@ -26,9 +26,11 @@ def test_extracts_only_generate_content_models() -> None:
     assert generate_content_model_ids(models) == {MODEL_EXTRACT, MODEL_MAIN}
 
 
-def test_missing_pinned_model_fails_before_generation() -> None:
+def test_missing_pinned_model_fails_before_generation(monkeypatch: pytest.MonkeyPatch) -> None:
+    missing_model = "missing-extraction-model"
+    monkeypatch.setattr("ai_layer.model_registry.MODEL_EXTRACT", missing_model)
     model_list = [_listed_model(MODEL_MAIN, ["generateContent"])]
-    with pytest.raises(RuntimeError, match=MODEL_EXTRACT):
+    with pytest.raises(RuntimeError, match=missing_model):
         validate_pinned_models_available(model_list)
 
     client = GeminiClient()
@@ -36,7 +38,7 @@ def test_missing_pinned_model_fails_before_generation() -> None:
         models=SimpleNamespace(list=lambda: model_list)
     )
     with patch.object(client, "_call_api") as generation:
-        with pytest.raises(RuntimeError, match=MODEL_EXTRACT):
+        with pytest.raises(RuntimeError, match=missing_model):
             client.generate(
                 "prompt",
                 MODEL_MAIN,

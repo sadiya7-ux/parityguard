@@ -15,9 +15,10 @@ PROMPTS_DIR = AI_LAYER_DIR / "prompts"
 RESULTS_DIR = REPO_ROOT / "results" / "ai_layer"
 CALL_LOG_PATH = RESULTS_DIR / "call_log.jsonl"
 
-# Recommended pinned models; confirm these IDs before the next smoke call.
+# Use one model for extraction, translation, and repair across every arm.
 MODEL_EXTRACT: str = "gemini-3.5-flash-lite"
-MODEL_MAIN: str = "gemini-3.6-flash"
+MODEL_MAIN: str = MODEL_EXTRACT
+MODEL_FALLBACK: str = "gemini-3.1-flash-lite"
 
 # Fair generation settings shared across Arms A, B, and C.
 TEMPERATURE: float = 0.7
@@ -32,11 +33,10 @@ MAX_REPAIRS: int = 3
 MAX_RETRIES: int = 4
 RETRY_BACKOFF: float = 2.0  # Base seconds for exponential backoff + jitter
 
-# Unverified quota: using the previously supplied Flash / Flash-Lite defaults
-# until the new model-specific RPM, TPM, and RPD values are confirmed in AI Studio.
+# Verified from AI Studio, 12 Dec 2026 (Default Gemini Project).
 LIMITS: dict[str, dict[str, int]] = {
-    MODEL_EXTRACT: {"rpm": 10, "tpm": 0, "rpd": 50},
-    MODEL_MAIN: {"rpm": 5, "tpm": 0, "rpd": 20},
+    MODEL_MAIN: {"rpm": 15, "tpm": 250000, "rpd": 500},
+    MODEL_FALLBACK: {"rpm": 15, "tpm": 250000, "rpd": 500},
 }
 
 
@@ -54,8 +54,8 @@ PROMPT_VERSION: str = "v1.0.0"
 
 # Estimated pricing in INR per 1M tokens (estimates only; update from AI Studio billing).
 PRICE_TABLE: dict[str, dict[str, float]] = {
-    MODEL_EXTRACT: {"input_per_1m_inr": 6.5, "output_per_1m_inr": 26.0, "is_estimate": 1.0},
-    MODEL_MAIN: {"input_per_1m_inr": 13.0, "output_per_1m_inr": 52.0, "is_estimate": 1.0},
+    MODEL_MAIN: {"input_per_1m_inr": 6.5, "output_per_1m_inr": 26.0, "is_estimate": 1.0},
+    MODEL_FALLBACK: {"input_per_1m_inr": 6.5, "output_per_1m_inr": 26.0, "is_estimate": 1.0},
 }
 
 GENERIC_PYTHON_ENTRYPOINT: str = "def run(inputs: dict[str, str]) -> dict[str, str]:"

@@ -108,7 +108,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
 ## AI Layer (Task 3 — `ai_layer/`)
 
 ### Architecture
-- **`ai_layer/config.py`**: Proposes `gemini-3.6-flash` for translation/repair in all arms and the cheaper `gemini-3.5-flash-lite` for Arm C extraction, with shared generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`). Model-specific quotas remain marked unverified; 5 RPM/20 RPD for Flash and 10 RPM/50 RPD for Flash-Lite are assumed defaults pending AI Studio confirmation.
+- **`ai_layer/config.py`**: Uses `gemini-3.5-flash-lite` for extraction, translation, and repair across Arms A, B, and C with shared generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`). `gemini-3.1-flash-lite` is reserved as a fallback only. Both models' project quotas (15 RPM, 250,000 TPM, 500 RPD) were verified in AI Studio on 12 Dec 2026.
 - **`ai_layer/schemas.py`**: Pydantic v2 contracts for `ModuleBundle`, `AnalysisJson`, `IOContract`, `RulesFile`, `DiffReport`, and `GenResult`.
 - **`ai_layer/prompt_renderer.py` & `ai_layer/prompts/*.md`**: Strict Markdown templates (`extract.md`, `translate.md`, `repair.md`, `baseline_a.md`, `baseline_b.md`) allowing only the 7 approved placeholders and failing on missing or unresolved tokens.
 - **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on transient 429/5xx, `MAX_RETRIES=4`; daily-quota 429 stops without retry), `on_call` hook, `results/ai_layer/call_log.jsonl`, and offline `FakeGeminiClient`.
@@ -125,7 +125,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
    .venv/bin/pip install -r requirements-dev.txt
    ```
 2. Set `GEMINI_API_KEY` in `.env` (never commit `.env`; `.gitignore` excludes both `.env` and `results/`).
-3. Check current `generateContent` model availability with `scripts/list_models.py`. The recommended IDs and conservative, unverified quota defaults are in `ai_layer/config.py`; confirm the IDs and model-specific quotas in AI Studio before a live call. `BudgetTracker` enforces per-model daily RPD:
+3. Check current `generateContent` model availability with `scripts/list_models.py`. `gemini-3.5-flash-lite` is used for all calls; `gemini-3.1-flash-lite` is reserved as a fallback. Model-specific RPM, TPM, and RPD in `ai_layer/config.py` are verified from AI Studio for the Default Gemini Project (12 Dec 2026). `BudgetTracker` enforces per-model daily RPD:
    ```bash
    .venv/bin/python scripts/list_models.py
    ```
