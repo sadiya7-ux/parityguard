@@ -16,8 +16,8 @@ from ai_layer.experiments import (
     median_min_max,
     run_experiments,
 )
-from ai_layer.gemini_client import DailyQuotaExceeded, FakeGeminiClient, TransientGeminiError
-from ai_layer.run_arm import RESULTS_DIR_DRYRUN, run_arm
+from ai_layer.gemini_client import DailyQuotaExceeded, FakeGeminiClient, GeminiClient, TransientGeminiError
+from ai_layer.run_arm import run_arm
 from ai_layer.schemas import DiffReport
 from tests.fixtures.mock_bundles import FIXTURES_DIR, build_mock_bundle_from_cbl
 
@@ -43,7 +43,7 @@ def _valid_rules_json(bundle) -> str:
     )
 
 
-def test_budget_estimate_and_blocks_before_call(tmp_path: Path) -> None:
+def test_budget_estimate_and_blocks_before_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """estimate_calls matches A=1, B=1, C=5; BudgetTracker raises BEFORE calling client."""
     b_sup = build_mock_bundle_from_cbl(FIXTURES_DIR / "ROUNDTEST.cbl")
     b_unsup = build_mock_bundle_from_cbl(FIXTURES_DIR / "SQLPROG.cbl")
@@ -51,9 +51,18 @@ def test_budget_estimate_and_blocks_before_call(tmp_path: Path) -> None:
 
     budget_path = tmp_path / "budget.json"
     tracker = BudgetTracker(budget_path, call_budget=1)
-    client = FakeGeminiClient(
-        responses=["def run(inputs): return {'WS-FINAL-TOTAL': '1.00'}"] * 3,
-        log_path=tmp_path / "calls.jsonl",
+    client = GeminiClient(log_path=tmp_path / "gemini_calls.jsonl", max_retries=0)
+    calls: list[str] = []
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+    monkeypatch.setattr(
+        client,
+        "_call_api",
+        lambda prompt, model: (
+            calls.append(model) or "def run(inputs): return {'WS-FINAL-TOTAL': '1.00'}",
+            1,
+            1,
+            {"fake": False},
+        ),
     )
 
     def real_ok(py_file: Path, mod: str) -> DiffReport:
@@ -64,7 +73,7 @@ def test_budget_estimate_and_blocks_before_call(tmp_path: Path) -> None:
         output_root=tmp_path, budget_tracker=tracker, allow_empty_heldout_for_tests=True,
     )
     assert m1["status"] == "PARITY"
-    assert len(client.calls) == 1
+    assert calls == [config.MODEL_MAIN]
 
     # Second run must hit BudgetExceeded BEFORE calling client
     m2 = run_arm(
@@ -72,8 +81,66 @@ def test_budget_estimate_and_blocks_before_call(tmp_path: Path) -> None:
         output_root=tmp_path, budget_tracker=tracker, allow_empty_heldout_for_tests=True,
     )
     assert m2["status"] == "BUDGET_STOP"
-    assert len(client.calls) == 1  # Never invoked!
+    assert calls == [config.MODEL_MAIN]  # Never invoked a second time.
     assert "BudgetExceeded" in m2["failure_details"]["error_type"]
+
+
+def test_fake_clients_do_not_consume_real_call_budget(tmp_path: Path) -> None:
+    bundle = build_mock_bundle_from_cbl(FIXTURES_DIR / "ROUNDTEST.cbl")
+    tracker = BudgetTracker(tmp_path / "budget.json", call_budget=1)
+    client = FakeGeminiClient(
+        responses=["def run(inputs): return {'WS-FINAL-TOTAL': '1.00'}"] * 2,
+        log_path=tmp_path / "fake_calls.jsonl",
+    )
+
+    def real_ok(py_file: Path, mod: str) -> DiffReport:
+        return DiffReport(module=mod, parity=True, total_fields_checked=1, field_mismatches=0, verifier_mode="real")
+
+    for run_idx in (1, 2):
+        result = run_arm(
+            bundle,
+            "A",
+            run_idx,
+            client,
+            real_ok,
+            output_root=tmp_path / f"run_{run_idx}",
+            budget_tracker=tracker,
+            allow_empty_heldout_for_tests=True,
+        )
+        assert result["status"] == "PARITY"
+
+    assert len(client.calls) == 2
+    assert tracker.used_calls == 0
+    assert tracker.remaining_daily_calls(config.MODEL_MAIN) == config.LIMITS[config.MODEL_MAIN]["rpd"]
+
+
+def test_budget_refreshes_stale_limits_and_preserves_120_call_cap(tmp_path: Path) -> None:
+    budget_path = tmp_path / "budget.json"
+    budget_path.write_text(
+        json.dumps(
+            {
+                "call_budget": 120,
+                "used_calls": 2,
+                "daily_rpd_limits": {
+                    "gemini-2.5-flash": 1500,
+                    "gemini-2.5-flash-lite": 1500,
+                },
+                "history": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    tracker = BudgetTracker(budget_path)
+
+    assert tracker.call_budget == 120
+    assert tracker.daily_rpd_limits == {
+        config.MODEL_MAIN: 500,
+        config.MODEL_FALLBACK: 500,
+    }
+    state = json.loads(budget_path.read_text(encoding="utf-8"))
+    assert state["call_budget"] == 120
+    assert state["used_calls"] == 2
+    assert state["model_limits"] == config.LIMITS
 
 
 def test_budget_persists_across_sessions(tmp_path: Path) -> None:
@@ -132,7 +199,7 @@ def test_daily_quota_429_stops_all_arms_and_persists_resume_state(tmp_path: Path
 
 
 def test_dry_run_isolation_never_touches_real_results(tmp_path: Path) -> None:
-    """--dry-run writes only to results/ai_layer_dryrun/ and never modifies results/ai_layer/."""
+    """--dry-run writes under the test temp directory and never modifies results/ai_layer/."""
     real_dir = config.RESULTS_DIR
     before_real = sorted(str(p) for p in real_dir.rglob("*")) if real_dir.exists() else []
 
@@ -151,15 +218,17 @@ def test_dry_run_isolation_never_touches_real_results(tmp_path: Path) -> None:
         runs=1,
         dry_run=True,
         client=client,
+        output_root=tmp_path / "dryrun",
         allow_empty_heldout_for_tests=True,
     )
     after_real = sorted(str(p) for p in real_dir.rglob("*")) if real_dir.exists() else []
     assert before_real == after_real
     assert summary["DRY_RUN"] is True
-    assert (RESULTS_DIR_DRYRUN / "summary.json").exists()
-    assert "DRY_RUN: true" in (RESULTS_DIR_DRYRUN / "summary.md").read_text(encoding="utf-8")
+    dryrun_dir = tmp_path / "dryrun"
+    assert (dryrun_dir / "summary.json").exists()
+    assert "DRY_RUN: true" in (dryrun_dir / "summary.md").read_text(encoding="utf-8")
     meta = json.loads(
-        (RESULTS_DIR_DRYRUN / "ROUNDTEST" / "A" / "run_1" / "run_meta.json").read_text(encoding="utf-8")
+        (dryrun_dir / "ROUNDTEST" / "A" / "run_1" / "run_meta.json").read_text(encoding="utf-8")
     )
     assert meta["DRY_RUN"] is True
     assert meta["verifier_mode"] == "fixture"

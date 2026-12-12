@@ -201,6 +201,35 @@ def test_fake_client_retry_and_permanent_failure(tmp_path: Path) -> None:
     with pytest.raises(TransientGeminiError):
         fail_client.generate("prompt", "fake-model", arm="C", module="TEST", run_idx=1, step="extract")
     assert len(fail_client.calls) == config.MAX_RETRIES + 1
+    records = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 2
+    assert all(record["client"] == "fake" for record in records)
+
+
+def test_fake_client_default_log_uses_temp_directory() -> None:
+    client = FakeGeminiClient(responses=["ok"])
+    client.generate("prompt", "fake-model", arm="A", module="TEST", run_idx=1, step="translate")
+
+    assert config.RESULTS_DIR not in client.log_path.parents
+    record = json.loads(client.log_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["client"] == "fake"
+
+
+def test_real_client_tags_successful_log_row(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    client = GeminiClient(log_path=tmp_path / "gemini_calls.jsonl", max_retries=0)
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+    monkeypatch.setattr(client, "_call_api", lambda prompt, model: ("ok", 7, 3, {"fake": False}))
+
+    client.generate(
+        "prompt",
+        config.MODEL_MAIN,
+        arm="A",
+        module="TEST",
+        run_idx=1,
+        step="translate",
+    )
+    record = json.loads(client.log_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["client"] == "gemini"
 
 
 def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -230,12 +259,13 @@ def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch:
     assert delays == []
     record = json.loads((tmp_path / "daily.jsonl").read_text(encoding="utf-8").splitlines()[0])
     assert record["quota_exhausted"] == "daily"
+    assert record["client"] == "gemini"
 
 
-def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Real GeminiClient refuses unset/TODO model IDs."""
     monkeypatch.setenv("GEMINI_API_KEY", "dummy-test-key")
-    client = GeminiClient()
+    client = GeminiClient(log_path=tmp_path / "calls.jsonl")
     with pytest.raises(ValueError, match="TODO"):
         client.generate("hello", "TODO_MODEL", arm="C", module="TEST", run_idx=1, step="extract")
 

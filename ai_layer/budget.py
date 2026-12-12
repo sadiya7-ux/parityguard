@@ -60,6 +60,7 @@ class BudgetTracker:
                 if limits.get("rpd", 0) > 0
             }
         )
+        self.model_limits = {model: dict(limits) for model, limits in LIMITS.items()}
         self._ensure_initialized()
 
     def _ensure_initialized(self) -> None:
@@ -70,10 +71,25 @@ class BudgetTracker:
                     "call_budget": self.call_budget,
                     "used_calls": 0,
                     "daily_rpd_limits": self.daily_rpd_limits,
+                    "model_limits": self.model_limits,
                     "updated_at": datetime.now(timezone.utc).isoformat(),
                     "history": [],
                 }
             )
+            return
+
+        state = self._read_state()
+        configured_cap = min(int(state.get("call_budget", self.call_budget)), self.call_budget)
+        if (
+            state.get("call_budget") != configured_cap
+            or state.get("daily_rpd_limits") != self.daily_rpd_limits
+            or state.get("model_limits") != self.model_limits
+        ):
+            state["call_budget"] = configured_cap
+            state["daily_rpd_limits"] = self.daily_rpd_limits
+            state["model_limits"] = self.model_limits
+            state["updated_at"] = datetime.now(timezone.utc).isoformat()
+            self._write_state(state)
 
     def _read_state(self) -> dict[str, Any]:
         if not self.budget_path.exists():
@@ -127,7 +143,7 @@ class BudgetTracker:
         """Atomically check and increment used_calls BEFORE a Gemini call is made."""
         state = self._read_state()
         used = int(state.get("used_calls", 0))
-        budget = int(state.get("call_budget", self.call_budget))
+        budget = min(int(state.get("call_budget", self.call_budget)), self.call_budget)
         if model and self.remaining_daily_calls(model) == 0:
             raise BudgetExceeded(
                 f"Daily RPD exhausted for model={model!r} on {self._quota_date()}; "
@@ -139,6 +155,7 @@ class BudgetTracker:
                 f"(blocked before {module}/{arm}/run_{run_idx}/{step})"
             )
         used += 1
+        state["call_budget"] = budget
         state["used_calls"] = used
         now = datetime.now(timezone.utc)
         state["updated_at"] = now.isoformat()
@@ -146,6 +163,7 @@ class BudgetTracker:
         history.append(
             {
                 "call_num": used,
+                "client": "gemini",
                 "arm": arm,
                 "module": module,
                 "run_idx": run_idx,

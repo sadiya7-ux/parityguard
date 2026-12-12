@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -26,14 +27,17 @@ def test_extracts_only_generate_content_models() -> None:
     assert generate_content_model_ids(models) == {MODEL_EXTRACT, MODEL_MAIN}
 
 
-def test_missing_pinned_model_fails_before_generation(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_pinned_model_fails_before_generation(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     missing_model = "missing-extraction-model"
     monkeypatch.setattr("ai_layer.model_registry.MODEL_EXTRACT", missing_model)
     model_list = [_listed_model(MODEL_MAIN, ["generateContent"])]
     with pytest.raises(RuntimeError, match=missing_model):
         validate_pinned_models_available(model_list)
 
-    client = GeminiClient()
+    client = GeminiClient(log_path=tmp_path / "calls.jsonl")
     client._sdk_client = SimpleNamespace(
         models=SimpleNamespace(list=lambda: model_list)
     )
