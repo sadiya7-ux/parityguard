@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from typing import Any
 
-from ai_layer.config import CALL_BUDGET, MAX_REPAIRS, RESULTS_DIR
+from ai_layer.config import CALL_BUDGET, LIMITS, MAX_REPAIRS, RESULTS_DIR
 from ai_layer.schemas import ArmName, ModuleBundle
 
 
@@ -44,10 +45,22 @@ class BudgetTracker:
         *,
         call_budget: int = CALL_BUDGET,
         dry_run: bool = False,
+        daily_rpd_limits: dict[str, int] | None = None,
     ) -> None:
         self.budget_path = budget_path or (RESULTS_DIR / "budget.json")
         self.call_budget = call_budget
         self.dry_run = dry_run
+        self.daily_rpd_limits = (
+            {}
+            if dry_run
+            else daily_rpd_limits
+            or {
+                model: int(limits["rpd"])
+                for model, limits in LIMITS.items()
+                if limits.get("rpd", 0) > 0
+            }
+        )
+        self.model_limits = {model: dict(limits) for model, limits in LIMITS.items()}
         self._ensure_initialized()
 
     def _ensure_initialized(self) -> None:
@@ -57,10 +70,26 @@ class BudgetTracker:
                     "DRY_RUN": self.dry_run,
                     "call_budget": self.call_budget,
                     "used_calls": 0,
+                    "daily_rpd_limits": self.daily_rpd_limits,
+                    "model_limits": self.model_limits,
                     "updated_at": datetime.now(timezone.utc).isoformat(),
                     "history": [],
                 }
             )
+            return
+
+        state = self._read_state()
+        configured_cap = min(int(state.get("call_budget", self.call_budget)), self.call_budget)
+        if (
+            state.get("call_budget") != configured_cap
+            or state.get("daily_rpd_limits") != self.daily_rpd_limits
+            or state.get("model_limits") != self.model_limits
+        ):
+            state["call_budget"] = configured_cap
+            state["daily_rpd_limits"] = self.daily_rpd_limits
+            state["model_limits"] = self.model_limits
+            state["updated_at"] = datetime.now(timezone.utc).isoformat()
+            self._write_state(state)
 
     def _read_state(self) -> dict[str, Any]:
         if not self.budget_path.exists():
@@ -81,27 +110,66 @@ class BudgetTracker:
     def remaining_calls(self) -> int:
         return max(0, self.call_budget - self.used_calls)
 
-    def reserve_call(self, *, arm: str, module: str, run_idx: int, step: str) -> int:
+    @staticmethod
+    def _quota_date(timestamp: str | None = None) -> str:
+        now = datetime.fromisoformat(timestamp) if timestamp else datetime.now(timezone.utc)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+        return now.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+    def remaining_daily_calls(self, model: str) -> int | None:
+        """Return this model's remaining local RPD allowance, or None if uncapped."""
+        limit = self.daily_rpd_limits.get(model)
+        if limit is None:
+            return None
+        state = self._read_state()
+        today = self._quota_date()
+        used_today = 0
+        for item in state.get("history", []):
+            entry_date = item.get("quota_date") or self._quota_date(item.get("timestamp"))
+            if entry_date == today and (item.get("model") in (None, model)):
+                used_today += 1
+        return max(0, limit - used_today)
+
+    def reserve_call(
+        self,
+        *,
+        arm: str,
+        module: str,
+        run_idx: int,
+        step: str,
+        model: str = "",
+    ) -> int:
         """Atomically check and increment used_calls BEFORE a Gemini call is made."""
         state = self._read_state()
         used = int(state.get("used_calls", 0))
-        budget = int(state.get("call_budget", self.call_budget))
+        budget = min(int(state.get("call_budget", self.call_budget)), self.call_budget)
+        if model and self.remaining_daily_calls(model) == 0:
+            raise BudgetExceeded(
+                f"Daily RPD exhausted for model={model!r} on {self._quota_date()}; "
+                f"blocked before {module}/{arm}/run_{run_idx}/{step}"
+            )
         if used + 1 > budget:
             raise BudgetExceeded(
                 f"BudgetExceeded: used_calls={used} + 1 > call_budget={budget} "
                 f"(blocked before {module}/{arm}/run_{run_idx}/{step})"
             )
         used += 1
+        state["call_budget"] = budget
         state["used_calls"] = used
-        state["updated_at"] = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(timezone.utc)
+        state["updated_at"] = now.isoformat()
         history = list(state.get("history", []))
         history.append(
             {
                 "call_num": used,
+                "client": "gemini",
                 "arm": arm,
                 "module": module,
                 "run_idx": run_idx,
                 "step": step,
+                "model": model,
+                "quota_date": self._quota_date(now.isoformat()),
                 "timestamp": state["updated_at"],
             }
         )

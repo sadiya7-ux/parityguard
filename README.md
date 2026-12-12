@@ -108,10 +108,10 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
 ## AI Layer (Task 3 — `ai_layer/`)
 
 ### Architecture
-- **`ai_layer/config.py`**: Single source of truth for model IDs (`MODEL_EXTRACT`, `MODEL_MAIN`), fair generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`), `RUNS_PER_ARM=5`, `CALL_BUDGET=120`, `MAX_REPAIRS=3`, `MAX_RETRIES=4`, `LIMITS`, derived `REQUEST_INTERVAL`, `PROMPT_VERSION`, and `PRICE_TABLE` (estimates).
+- **`ai_layer/config.py`**: Uses `gemini-3.5-flash-lite` for extraction, translation, and repair across Arms A, B, and C with shared generation settings (`TEMPERATURE=0.7`, `TOP_P=0.95`, `MAX_OUTPUT_TOKENS=8192`, `MAX_INPUT_TOKENS=32768`). `gemini-3.1-flash-lite` is reserved as a fallback only. Both models' project quotas (15 RPM, 250,000 TPM, 500 RPD) were verified in AI Studio on 12 Dec 2026.
 - **`ai_layer/schemas.py`**: Pydantic v2 contracts for `ModuleBundle`, `AnalysisJson`, `IOContract`, `RulesFile`, `DiffReport`, and `GenResult`.
 - **`ai_layer/prompt_renderer.py` & `ai_layer/prompts/*.md`**: Strict Markdown templates (`extract.md`, `translate.md`, `repair.md`, `baseline_a.md`, `baseline_b.md`) allowing only the 7 approved placeholders and failing on missing or unresolved tokens.
-- **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on 429/5xx, `MAX_RETRIES=4`, `on_call` hook, `results/ai_layer/call_log.jsonl`) and `FakeGeminiClient` (offline test double).
+- **`ai_layer/gemini_client.py`**: `GeminiClient` (exponential backoff + jitter on transient 429/5xx, `MAX_RETRIES=4`; daily-quota 429 stops without retry), `on_call` hook, and call-log rows tagged with `client: "gemini"` or `"fake"`. Offline fake-client logs default to a temporary directory.
 - **`ai_layer/extract.py`, `translate.py`, `repair.py`, `baselines.py`**: Arm C (`extract_rules` with citation validation -> `translate` -> bounded `repair` on max 10 grouped repair-set diffs) and single-call Arms A/B.
 - **`ai_layer/guards.py`**: `guard_outgoing_prompt` blocks held-out record IDs and `"split": "heldout"` markers on every outgoing prompt.
 - **`ai_layer/adapter.py`**: Appends the fixed `if __name__ == "__main__":` JSONL CLI wrapper identically across Arms A, B, and C, and wraps `cobol/verify.py:verify_python_file` with `verifier_mode: "real" | "fixture"`.
@@ -125,7 +125,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
    .venv/bin/pip install -r requirements-dev.txt
    ```
 2. Set `GEMINI_API_KEY` in `.env` (never commit `.env`; `.gitignore` excludes both `.env` and `results/`).
-3. List available Gemini models and pin `MODEL_EXTRACT` (Flash-Lite) and `MODEL_MAIN` (Flash) in `ai_layer/config.py` (or via `PARITYGUARD_MODEL_EXTRACT` / `PARITYGUARD_MODEL_MAIN`) and update `LIMITS` RPM/RPD from Google AI Studio:
+3. Check current `generateContent` model availability with `scripts/list_models.py`. `gemini-3.5-flash-lite` is used for all calls; `gemini-3.1-flash-lite` is reserved as a fallback. Model-specific RPM, TPM, and RPD in `ai_layer/config.py` are verified from AI Studio for the Default Gemini Project (12 Dec 2026). `BudgetTracker` enforces per-model daily RPD:
    ```bash
    .venv/bin/python scripts/list_models.py
    ```
@@ -146,7 +146,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
   ```
 
 ### Budget, Results Layout, Statuses & `verifier_mode`
-- **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves each call in `results/ai_layer/budget.json` before calling Gemini and raises `BudgetExceeded` on overspend. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
+- **Budget**: `estimate_calls` prints the max call count before execution; exceeding `CALL_BUDGET` (120) requires `--yes`. `BudgetTracker` reserves only real Gemini calls in `results/ai_layer/budget.json` and enforces per-model daily RPD. Fake/fixture calls do not consume the real-call budget. A daily-quota 429 stops the experiment and persists a `BUDGET_STOP` run for `--resume`. Inputs exceeding `MAX_INPUT_TOKENS` return `BUDGET_STOP` without truncation.
 - **Results layout**: `results/ai_layer/<module>/<arm>/run_<n>/` stores `prompt_<step>.txt`, `response_<step>.json`, `code_v<k>.py`, `rules.json`, `diff_v<k>.json`, and `run_meta.json`. Module and overall reports are written to `summary.json` and `summary.md`.
 - **Statuses**: `PARITY`, `MISMATCH`, `EXEC_ERROR`, `API_ERROR`, `BUDGET_STOP`, `UNSUPPORTED`, `UNVERIFIED`.
 - **`verifier_mode`**: `"real"` when verified against `cobol/verify.py` (`PARITY` is only granted in `"real"` mode); `"fixture"` when falling back to fixture reports (recorded as `UNVERIFIED`, never `PARITY`).

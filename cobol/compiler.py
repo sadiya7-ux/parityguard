@@ -13,7 +13,12 @@ from cobol.schemas import BIN_DIR, COBOL_DIR, COPYBOOK_DIR, HARNESS_DIR, SUPPORT
 
 def module_ext() -> str:
     """Return GnuCOBOL loadable module extension for the current OS."""
-    return ".dll" if platform.system() == "Windows" else ".so"
+    system = platform.system()
+    if system == "Windows":
+        return ".dll"
+    if system == "Darwin":
+        return ".dylib"
+    return ".so"
 
 
 def exe_ext() -> str:

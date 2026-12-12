@@ -36,6 +36,10 @@ Files: `data/work/<MODULE>_cobol_out.jsonl` and `data/work/<MODULE>_python_out.j
   "run": 1,
   "status": "VERIFIED",
   "reason": "heldout_pass",
+  "dry_run": false,
+  "client": "gemini",
+  "model_id": "model-id",
+  "verifier_mode": "real",
   "repair_attempts": 2,
   "repair_set_mismatches": 0,
   "heldout_mismatches": 0,
@@ -49,7 +53,11 @@ Files: `data/work/<MODULE>_cobol_out.jsonl` and `data/work/<MODULE>_python_out.j
 ```
 Allowed values:
 - `arm`: `"A"`, `"B"` or `"C"`
-- `status`: `"VERIFIED"` or `"UNVERIFIED"`
+- `status`: `"VERIFIED"`, `"UNVERIFIED"`, `"DRY_RUN_PARITY"` or `"DRY_RUN_UNVERIFIED"`
+- `dry_run`: `true` for fake-client or fixture runs; `false` only for real Gemini runs
+- `client`: `"fake"` or `"gemini"`
+- `model_id`: Gemini model ID, or `""` for dry-run/fixture runs
+- `verifier_mode`: `"real"` or `"fixture"`
 - `reason`: `heldout_pass`, `repair_exhausted`, `heldout_fail`, `compile_error`, `api_error`
 
 ## 5. Function signatures

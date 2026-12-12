@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,8 +30,17 @@ def run_python_candidate(
         return False, f"Python file not found: {py_file}"
 
     try:
+        env = os.environ.copy()
+        repo_root = str(REPO_ROOT)
+        existing_pythonpath = env.get("PYTHONPATH")
+        env["PYTHONPATH"] = (
+            repo_root if not existing_pythonpath
+            else repo_root + os.pathsep + existing_pythonpath
+        )
         proc = subprocess.run(
             [sys.executable, str(py_p), str(inputs_path)],
+            cwd=REPO_ROOT,
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout_s,
@@ -98,8 +108,9 @@ def verify_python_file(
         cobol_records = [
             json.loads(l) for l in Path(cobol_out_str).read_text(encoding="utf-8").splitlines() if l.strip()
         ]
+        error_text = (run_err or "runtime_error")[:2000]
         synth = [
-            json.dumps({"id": rec["id"], "fields": {}, "error": "runtime_error"}, separators=(",", ":"))
+            json.dumps({"id": rec["id"], "fields": {}, "error": error_text}, separators=(",", ":"))
             for rec in cobol_records
         ]
         py_out_p.write_text("\n".join(synth) + "\n", encoding="utf-8")
@@ -112,7 +123,7 @@ def verify_python_file(
     summary["cobol_out"] = cobol_out_str
     summary["python_out"] = str(py_out_p)
     summary["execution_ok"] = ok
-    summary["execution_error"] = run_err
+    summary["execution_error"] = (run_err or "runtime_error")[:2000] if not ok else None
     return {"summary": summary, "diffs": diffs}
 
 

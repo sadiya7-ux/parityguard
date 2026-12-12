@@ -132,8 +132,9 @@ def test_smoke_mode_guards_and_confirmation(
     with pytest.raises(ValueError, match="--smoke requires"):
         run_experiments(cbl, module="ROUNDTEST", arm="C", runs=1, smoke=True, output_root=tmp_path)
 
-    # Fails when MODEL_MAIN is still TODO
+    # Validate smoke preflight still rejects a TODO model, despite the pinned default.
     monkeypatch.setenv("GEMINI_API_KEY", "super-secret-smoke-key")
+    monkeypatch.setattr("ai_layer.experiments.MODEL_MAIN", "TODO_TEST_MODEL")
     with pytest.raises(ValueError, match="TODO"):
         run_experiments(cbl, module="ROUNDTEST", arm="A", runs=1, smoke=True, output_root=tmp_path)
 

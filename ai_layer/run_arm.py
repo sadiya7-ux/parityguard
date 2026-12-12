@@ -17,6 +17,7 @@ from ai_layer.config import (
     MODEL_EXTRACT,
     MODEL_MAIN,
     PROMPT_VERSION,
+    REPO_ROOT,
     RESULTS_DIR,
     TEMPERATURE,
     TOP_P,
@@ -24,6 +25,7 @@ from ai_layer.config import (
 )
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, extract_rules
 from ai_layer.guards import HeldOutLeakError, guard_outgoing_prompt
+from ai_layer.gemini_client import DailyQuotaExceeded
 from ai_layer.repair import repair
 from ai_layer.schemas import ArmName, DiffReport, GenResult, ModuleBundle, RunStatus
 from ai_layer.translate import translate
@@ -78,8 +80,14 @@ class _TrackedClientProxy:
             allow_empty_heldout_for_tests=self._allow_empty_heldout,
         )
 
-        if self._budget is not None:
-            self._budget.reserve_call(arm=arm, module=module, run_idx=run_idx, step=step)
+        if self._budget is not None and getattr(self._inner, "client_type", "fake") == "gemini":
+            self._budget.reserve_call(
+                arm=arm,
+                module=module,
+                run_idx=run_idx,
+                step=step,
+                model=model,
+            )
 
         if self._call_count > 0 and self._sleep_fn is not None and self._request_interval > 0:
             self._sleep_fn(self._request_interval)
@@ -187,6 +195,22 @@ def run_arm(
 ) -> dict[str, Any]:
     """Execute one run of Arm A, B, or C, persist all artifacts, and return run_meta."""
     t0 = time.monotonic()
+    if heldout_ids is None:
+        from ai_layer.guards import load_heldout_ids_from_jsonl
+
+        real_inputs = REPO_ROOT / "data" / "inputs" / f"{bundle.module_name}.jsonl"
+        if real_inputs.is_file():
+            heldout_ids = load_heldout_ids_from_jsonl(
+                real_inputs,
+                allow_empty_for_tests=allow_empty_heldout_for_tests,
+            )
+        elif bundle.status in ("unsupported", "incomplete"):
+            heldout_ids = []
+        else:
+            heldout_ids = load_heldout_ids_from_jsonl(
+                real_inputs,
+                allow_empty_for_tests=allow_empty_heldout_for_tests,
+            )
     base_dir = output_root or (RESULTS_DIR_DRYRUN if dry_run else RESULTS_DIR)
     run_dir = base_dir / bundle.module_name / arm / f"run_{run_idx}"
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -307,7 +331,7 @@ def run_arm(
         else:
             raise ValueError(f"Unknown arm: {arm!r}")
 
-    except (BudgetExceeded, InputTokenLimitError) as exc:
+    except (BudgetExceeded, InputTokenLimitError, DailyQuotaExceeded) as exc:
         status = "BUDGET_STOP"
         failure_details = {
             "error_type": type(exc).__name__,
@@ -354,6 +378,7 @@ def run_arm(
         "tokens_in": proxy.tokens_in,
         "tokens_out": proxy.tokens_out,
         "tokens_total": proxy.tokens_in + proxy.tokens_out,
+        "gemini_calls": proxy._call_count,
         "cost_inr": proxy.cost_inr,
         "wall_time_s": wall_time_s,
         "repair_attempts": repair_attempts,
