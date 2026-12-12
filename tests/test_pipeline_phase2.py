@@ -9,7 +9,7 @@ from unittest.mock import patch
 from ai_layer.gemini_client import FakeGeminiClient
 from cobol.compiler import module_ext
 from cobol.schemas import REPO_ROOT
-from pipeline.orchestrator import run_pipeline
+from pipeline.orchestrator import run_pipeline, status_for_result
 from pipeline.sandbox import run_python
 
 
@@ -59,12 +59,32 @@ class PipelinePhase2Tests(unittest.TestCase):
             run=1,
             client=client,
         )
-        self.assertIn(result["status"], {"VERIFIED", "UNVERIFIED"})
+        self.assertIn(result["status"], {"DRY_RUN_PARITY", "DRY_RUN_UNVERIFIED"})
+        self.assertTrue(result["dry_run"])
+        self.assertEqual(result["client"], "fake")
+        self.assertEqual(result["verifier_mode"], "fixture")
+        self.assertNotEqual(result["status"], "VERIFIED")
         path = REPO_ROOT / "data" / "results" / "CBACT04C_C_run1.json"
         self.assertTrue(path.is_file())
         saved = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(saved["module"], "CBACT04C")
         self.assertEqual(saved["status"], result["status"])
+
+    def test_real_gemini_real_verifier_passing_heldout_can_verify(self) -> None:
+        status, reason = status_for_result(
+            dry_run=False,
+            client="gemini",
+            gemini_calls=6,
+            verifier_mode="real",
+            execution_ok=True,
+            summary={
+                "parity": True,
+                "heldout_field_mismatches": 0,
+                "repair_field_mismatches": 0,
+            },
+        )
+        self.assertEqual(status, "VERIFIED")
+        self.assertEqual(reason, "heldout_pass")
 
 
 if __name__ == "__main__":

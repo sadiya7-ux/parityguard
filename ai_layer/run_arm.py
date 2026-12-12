@@ -371,6 +371,7 @@ def run_arm(
         "tokens_in": proxy.tokens_in,
         "tokens_out": proxy.tokens_out,
         "tokens_total": proxy.tokens_in + proxy.tokens_out,
+        "gemini_calls": proxy._call_count,
         "cost_inr": proxy.cost_inr,
         "wall_time_s": wall_time_s,
         "repair_attempts": repair_attempts,

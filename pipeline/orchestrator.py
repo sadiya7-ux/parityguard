@@ -47,6 +47,29 @@ def _reason_from_diffs(summary: dict[str, Any], execution_ok: bool) -> tuple[str
     return "UNVERIFIED", "repair_exhausted"
 
 
+def status_for_result(
+    *,
+    dry_run: bool,
+    client: str,
+    gemini_calls: int,
+    verifier_mode: str,
+    execution_ok: bool,
+    summary: dict[str, Any],
+) -> tuple[str, str]:
+    """Map verification outcome to the public CONTRACT.md status."""
+    if dry_run or client != "gemini" or gemini_calls <= 0 or verifier_mode != "real":
+        if execution_ok and summary.get("parity") and int(summary.get("heldout_field_mismatches", 0)) == 0:
+            return "DRY_RUN_PARITY", "heldout_pass"
+        if not execution_ok:
+            return "DRY_RUN_UNVERIFIED", "compile_error"
+        if int(summary.get("heldout_field_mismatches", 0)) > 0:
+            return "DRY_RUN_UNVERIFIED", "heldout_fail"
+        return "DRY_RUN_UNVERIFIED", "repair_exhausted"
+
+    status, reason = _reason_from_diffs(summary, execution_ok)
+    return ("VERIFIED" if status == "VERIFIED" else "UNVERIFIED"), reason
+
+
 def _reference_candidate(module: str) -> Path:
     candidates = {
         "CBACT04C": REPO_ROOT / "cobol" / "reference" / "cbact04c_ref.py",
@@ -68,6 +91,15 @@ def run_pipeline(
     candidate: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run COBOL and a Python candidate, producing one CONTRACT.md summary."""
+    from ai_layer.gemini_client import FakeGeminiClient
+
+    dry_run = client is None or isinstance(client, FakeGeminiClient)
+    client_kind = "fake" if isinstance(client, FakeGeminiClient) else ("gemini" if client is not None else "fake")
+    model_id = ""
+    gemini_calls = 0
+    verifier_mode = "fixture"
+    run_meta: dict[str, Any] | None = None
+
     path = Path(cbl_path)
     if not path.is_absolute():
         path = REPO_ROOT / path
@@ -94,15 +126,19 @@ def run_pipeline(
         bundle = build_real_module_bundle(path)
         heldout_ids = load_heldout_ids_from_jsonl(inputs)
         with tempfile.TemporaryDirectory(prefix="pg-orchestrator-") as tmp:
-            run_arm(
+            run_meta = run_arm(
                 bundle,
                 arm_name,
                 int(run),
                 client,
                 output_root=Path(tmp),
-                dry_run=True,
+                dry_run=dry_run,
                 heldout_ids=heldout_ids,
             )
+            gemini_calls = int(run_meta.get("gemini_calls", 0))
+            verifier_mode = str(run_meta.get("verifier_mode", "fixture"))
+            model_ids = run_meta.get("model_ids") or {}
+            model_id = str(model_ids.get("main", ""))
             code_files = sorted(
                 (Path(tmp) / module / arm_name / f"run_{int(run)}").glob("code_v*.py"),
                 key=lambda p: p.name,
@@ -134,13 +170,27 @@ def run_pipeline(
             "heldout_field_mismatches": 0,
         }
 
-    status, reason = _reason_from_diffs(summary, execution_ok)
+    status, reason = status_for_result(
+        dry_run=dry_run,
+        client=client_kind,
+        gemini_calls=gemini_calls,
+        verifier_mode=("fixture" if dry_run else verifier_mode),
+        execution_ok=execution_ok,
+        summary=summary,
+    )
+    if dry_run:
+        verifier_mode = "fixture"
+        model_id = ""
     result = {
         "module": module,
         "arm": arm_name,
         "run": int(run),
         "status": status,
         "reason": reason,
+        "dry_run": dry_run,
+        "client": client_kind,
+        "model_id": model_id,
+        "verifier_mode": verifier_mode,
         "repair_attempts": 0,
         "repair_set_mismatches": int(summary.get("repair_field_mismatches", 0)),
         "heldout_mismatches": int(summary.get("heldout_field_mismatches", 0)),

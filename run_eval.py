@@ -20,7 +20,10 @@ def main(argv: list[str] | None = None) -> int:
     results = []
     cbl = REPO_ROOT / "cobol" / f"{args.module}.cbl"
     for arm in arms:
-        results.append(run_pipeline(cbl, arm=arm, run=args.run))
+        result = run_pipeline(cbl, arm=arm, run=args.run)
+        if result["dry_run"]:
+            print("DRY-RUN (no Gemini call): not a real result")
+        results.append(result)
     print(json.dumps(results if args.arm == "ALL" else results[0], indent=2))
     return 0
 

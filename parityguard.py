@@ -18,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "run":
         result = run_pipeline(args.cbl, arm=args.arm, run=args.run)
+        if result["dry_run"]:
+            print("DRY-RUN (no Gemini call): not a real result")
         print(json.dumps(result, separators=(",", ":")))
         return 0
     return 2
