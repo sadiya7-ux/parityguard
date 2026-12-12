@@ -10,7 +10,7 @@ from ai_layer.config import MAX_INPUT_TOKENS, MODEL_MAIN
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, estimate_input_tokens
 from ai_layer.gemini_client import GeminiClient
 from ai_layer.guards import guard_outgoing_prompt, strip_python_fences
-from ai_layer.prompt_renderer import render_prompt
+from ai_layer.prompt_renderer import render_prompt, result_pic_facts
 from ai_layer.schemas import AnalysisJson, GenResult, IOContract, ModuleBundle, RulesFile
 
 
@@ -57,6 +57,7 @@ def translate(
             "module_name": module_bundle.module_name,
             "numbered_source": module_bundle.numbered_source,
             "analysis_json": json.dumps(effective_analysis.model_dump(), indent=2),
+            "result_pic_facts": result_pic_facts(effective_analysis, effective_contract),
             "io_contract": json.dumps(effective_contract.model_dump(), indent=2),
             "rules_json": json.dumps(rules.model_dump(), indent=2),
         },

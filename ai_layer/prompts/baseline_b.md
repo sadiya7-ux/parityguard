@@ -16,6 +16,13 @@ Translate the COBOL module `{module_name}` into a single, complete, self-contain
 - Translate paragraph-by-paragraph preserving control flow, `PERFORM` boundaries, and alphanumeric/date string comparisons and encoding assumptions.
 - Do not use any filesystem or network access.
 
+### Expected Result PIC Capacity (from `analysis_json`)
+```json
+{result_pic_facts}
+```
+
+For a `COMPUTE` result that exceeds its receiving PIC when there is no `ON SIZE ERROR`, GnuCOBOL truncates the high-order digits.
+
 ### I/O Contract (`io_contract.json`)
 ```json
 {io_contract}

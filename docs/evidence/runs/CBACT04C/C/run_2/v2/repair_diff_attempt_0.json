@@ -1,0 +1,2713 @@
+{
+  "module": "CBACT04C",
+  "parity": false,
+  "total_fields_checked": 300,
+  "field_mismatches": 10,
+  "repair_field_mismatches": 10,
+  "heldout_field_mismatches": 0,
+  "execution_ok": true,
+  "execution_error": null,
+  "verifier_mode": "real",
+  "diffs": [
+    {
+      "module": "CBACT04C",
+      "id": 1,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 2,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 3,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 4,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 5,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 6,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 7,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 8,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 9,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "8333.33",
+      "python": "8333.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 10,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-8333.33",
+      "python": "-8333.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 11,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.08",
+      "python": "0.08",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 12,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.08",
+      "python": "-0.08",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 13,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "9999999.99",
+      "python": "9999999.99",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 14,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-9999999.99",
+      "python": "-9999999.99",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 15,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "9999.99",
+      "python": "9999.99",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 16,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-9999.99",
+      "python": "-9999.99",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 17,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.07",
+      "python": "0.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 18,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "333324999.91",
+      "python": "333324999.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 19,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-333324999.91",
+      "python": "-333324999.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 20,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-333324999.91",
+      "python": "-333324999.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 21,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "333324999.91",
+      "python": "333324999.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 22,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-234567890.55",
+      "python": "-234567890.55",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 23,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 24,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 25,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "5000.00",
+      "python": "5000.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 26,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "8333.32",
+      "python": "8333.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 27,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-8333.32",
+      "python": "-8333.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 28,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "500000000.00",
+      "python": "500000000.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 29,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-500000000.00",
+      "python": "-500000000.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 30,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "666666666.66",
+      "python": "666666666.66",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 31,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.12",
+      "python": "-0.12",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 32,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.12",
+      "python": "-0.12",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 33,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.12",
+      "python": "0.12",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 34,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.01",
+      "python": "-0.01",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 35,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 36,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.10",
+      "python": "-0.10",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 37,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.09",
+      "python": "-0.09",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 38,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.09",
+      "python": "-0.09",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 39,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.09",
+      "python": "0.09",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 40,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 41,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.01",
+      "python": "0.01",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 42,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "234567890.55",
+      "python": "234567890.55",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 43,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.02",
+      "python": "0.02",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 44,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.03",
+      "python": "0.03",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 45,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.04",
+      "python": "0.04",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 46,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.05",
+      "python": "0.05",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 47,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.06",
+      "python": "0.06",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 48,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 49,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.01",
+      "python": "-0.01",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 50,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.02",
+      "python": "-0.02",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 51,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.07",
+      "python": "-0.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 52,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-0.07",
+      "python": "-0.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 53,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.07",
+      "python": "0.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 54,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.02",
+      "python": "0.02",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 55,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.02",
+      "python": "0.02",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 56,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.03",
+      "python": "0.03",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 57,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "5000.00",
+      "python": "5000.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 58,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 59,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 60,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 61,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 62,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 63,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 64,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 65,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "-0.00",
+      "match": false,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 66,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "0.00",
+      "python": "0.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 67,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "16.65",
+      "python": "16.65",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 68,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-202.97",
+      "python": "-202.97",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 69,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-734.27",
+      "python": "-734.27",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 70,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-35.53",
+      "python": "-35.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 71,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "353964148.42",
+      "python": "353964148.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 72,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "720.78",
+      "python": "720.78",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 73,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "13.01",
+      "python": "13.01",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 74,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "661.41",
+      "python": "661.41",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 75,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "512.00",
+      "python": "512.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 76,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "29.27",
+      "python": "29.27",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 77,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "5.13",
+      "python": "5.13",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 78,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "681146293.85",
+      "python": "681146293.85",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 79,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-565890732.54",
+      "python": "-565890732.54",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 80,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-9.93",
+      "python": "-9.93",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 81,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "514.42",
+      "python": "514.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 82,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-44.74",
+      "python": "-44.74",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 83,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "982245988.40",
+      "python": "982245988.40",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 84,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1542.30",
+      "python": "-1542.30",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 85,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "327.33",
+      "python": "327.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 86,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-515548247.50",
+      "python": "-515548247.50",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 87,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "259.18",
+      "python": "259.18",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 88,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-750.26",
+      "python": "-750.26",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 89,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1337.08",
+      "python": "1337.08",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 90,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-30.33",
+      "python": "-30.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 91,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-30.99",
+      "python": "-30.99",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 92,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1197.91",
+      "python": "-1197.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 93,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2462.16",
+      "python": "2462.16",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 94,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "620.36",
+      "python": "620.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 95,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1018.12",
+      "python": "-1018.12",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 96,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "42.47",
+      "python": "42.47",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 97,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "476.36",
+      "python": "476.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 98,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-931789314.71",
+      "python": "-931789314.71",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 99,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "25.84",
+      "python": "25.84",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 100,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "72.52",
+      "python": "72.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 101,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "856771786.58",
+      "python": "856771786.58",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 102,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "23.36",
+      "python": "23.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 103,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2221.53",
+      "python": "2221.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 104,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-567754926.31",
+      "python": "-567754926.31",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 105,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "84.32",
+      "python": "84.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 106,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "28.41",
+      "python": "28.41",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 107,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-468341738.98",
+      "python": "-468341738.98",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 108,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-49.17",
+      "python": "-49.17",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 109,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "211.00",
+      "python": "211.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 110,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-89.05",
+      "python": "-89.05",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 111,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1654.97",
+      "python": "-1654.97",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 112,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2230.44",
+      "python": "2230.44",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 113,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "167.77",
+      "python": "167.77",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 114,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-465.80",
+      "python": "-465.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 115,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-342.13",
+      "python": "-342.13",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 116,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "364.47",
+      "python": "364.47",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 117,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "4.90",
+      "python": "4.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 118,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1369.36",
+      "python": "1369.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 119,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "169267251.74",
+      "python": "169267251.74",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 120,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-250866722.35",
+      "python": "-250866722.35",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 121,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-247.75",
+      "python": "-247.75",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 122,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-11.97",
+      "python": "-11.97",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 123,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-106.14",
+      "python": "-106.14",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 124,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "24.36",
+      "python": "24.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 125,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "947994027.66",
+      "python": "947994027.66",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 126,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-6.51",
+      "python": "-6.51",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 127,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-7471473.27",
+      "python": "-7471473.27",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 128,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-32.33",
+      "python": "-32.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 129,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-49.32",
+      "python": "-49.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 130,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-337.50",
+      "python": "-337.50",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 131,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "704.06",
+      "python": "704.06",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 132,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-71420097.43",
+      "python": "-71420097.43",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 133,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "557406077.85",
+      "python": "557406077.85",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 134,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "671.42",
+      "python": "671.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 135,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2680.08",
+      "python": "2680.08",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 136,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-99.44",
+      "python": "-99.44",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 137,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "38.38",
+      "python": "38.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 138,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3807.38",
+      "python": "3807.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 139,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-585.00",
+      "python": "-585.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 140,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-410.92",
+      "python": "-410.92",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 141,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-754.91",
+      "python": "-754.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 142,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "415.52",
+      "python": "415.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 143,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "399.06",
+      "python": "399.06",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 144,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-448.40",
+      "python": "-448.40",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 145,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1406.68",
+      "python": "1406.68",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 146,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1838.30",
+      "python": "-1838.30",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 147,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "29.68",
+      "python": "29.68",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 148,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "648.56",
+      "python": "648.56",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 149,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1079.94",
+      "python": "1079.94",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 150,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-66.52",
+      "python": "-66.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 151,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "870040825.71",
+      "python": "870040825.71",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 152,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2013.07",
+      "python": "2013.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 153,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "28.16",
+      "python": "28.16",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 154,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "506131030.44",
+      "python": "506131030.44",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 155,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-7.58",
+      "python": "-7.58",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 156,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-772.85",
+      "python": "-772.85",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 157,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-3669.60",
+      "python": "-3669.60",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 158,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "306.31",
+      "python": "306.31",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 159,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-170.60",
+      "python": "-170.60",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 160,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1792.38",
+      "python": "1792.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 161,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1800.18",
+      "python": "1800.18",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 162,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1185.38",
+      "python": "-1185.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 163,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-423.22",
+      "python": "-423.22",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 164,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "778.00",
+      "python": "778.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 165,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-18.76",
+      "python": "-18.76",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 166,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3118.53",
+      "python": "3118.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 167,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1553.33",
+      "python": "1553.33",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 168,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3.90",
+      "python": "3.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 169,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "129.31",
+      "python": "129.31",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 170,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-17.46",
+      "python": "-17.46",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 171,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-17.00",
+      "python": "-17.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 172,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1143.93",
+      "python": "-1143.93",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 173,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "261.53",
+      "python": "261.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 174,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-156.74",
+      "python": "-156.74",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 175,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3122.23",
+      "python": "3122.23",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 176,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-2301.10",
+      "python": "-2301.10",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 177,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "896.10",
+      "python": "896.10",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 178,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-797.13",
+      "python": "-797.13",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 179,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "710.40",
+      "python": "710.40",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 180,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "136.96",
+      "python": "136.96",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 181,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "14.75",
+      "python": "14.75",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 182,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1069.96",
+      "python": "-1069.96",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 183,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-2220.80",
+      "python": "-2220.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 184,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "167.20",
+      "python": "167.20",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 185,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-251.18",
+      "python": "-251.18",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 186,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-548.03",
+      "python": "-548.03",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 187,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "816805861.90",
+      "python": "816805861.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 188,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "294.07",
+      "python": "294.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 189,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-9.74",
+      "python": "-9.74",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 190,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-2284.94",
+      "python": "-2284.94",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 191,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1256.73",
+      "python": "-1256.73",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 192,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-664.98",
+      "python": "-664.98",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 193,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "32.52",
+      "python": "32.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 194,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "364.83",
+      "python": "364.83",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 195,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1795.07",
+      "python": "-1795.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 196,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-695364395.14",
+      "python": "-695364395.14",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 197,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "135.20",
+      "python": "135.20",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 198,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "44.88",
+      "python": "44.88",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 199,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "98524526.70",
+      "python": "98524526.70",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 200,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-980.80",
+      "python": "-980.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 201,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "43.32",
+      "python": "43.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 202,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-936.48",
+      "python": "-936.48",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 203,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-542.64",
+      "python": "-542.64",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 204,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1380.98",
+      "python": "-1380.98",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 205,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "987.81",
+      "python": "987.81",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 206,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-49.65",
+      "python": "-49.65",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 207,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1524.64",
+      "python": "1524.64",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 208,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-953857969.42",
+      "python": "-953857969.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 209,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-466.61",
+      "python": "-466.61",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 210,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-740.58",
+      "python": "-740.58",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 211,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-625891365.87",
+      "python": "-625891365.87",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 212,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-12.90",
+      "python": "-12.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 213,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1197.57",
+      "python": "-1197.57",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 214,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-29.80",
+      "python": "-29.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 215,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-424677363.31",
+      "python": "-424677363.31",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 216,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "63.86",
+      "python": "63.86",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 217,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-154415040.09",
+      "python": "-154415040.09",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 218,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "904.20",
+      "python": "904.20",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 219,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2261.42",
+      "python": "2261.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 220,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-988264176.46",
+      "python": "-988264176.46",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 221,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-40.63",
+      "python": "-40.63",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 222,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2627.45",
+      "python": "2627.45",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 223,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1520.77",
+      "python": "1520.77",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 224,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-596347264.90",
+      "python": "-596347264.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 225,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-732.47",
+      "python": "-732.47",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 226,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1933.32",
+      "python": "1933.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 227,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2976.10",
+      "python": "2976.10",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 228,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-853.76",
+      "python": "-853.76",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 229,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-599.45",
+      "python": "-599.45",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 230,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1314.72",
+      "python": "1314.72",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 231,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "2857.25",
+      "python": "2857.25",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 232,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "530.42",
+      "python": "530.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 233,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "702.62",
+      "python": "702.62",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 234,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-57001019.25",
+      "python": "-57001019.25",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 235,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-783.34",
+      "python": "-783.34",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 236,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "136.53",
+      "python": "136.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 237,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-33.66",
+      "python": "-33.66",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 238,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-2305.04",
+      "python": "-2305.04",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 239,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-411002591.96",
+      "python": "-411002591.96",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 240,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-408.89",
+      "python": "-408.89",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 241,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-582.77",
+      "python": "-582.77",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 242,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-15.64",
+      "python": "-15.64",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 243,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-22.61",
+      "python": "-22.61",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 244,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "128.80",
+      "python": "128.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 245,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1137.88",
+      "python": "1137.88",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 246,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "16.38",
+      "python": "16.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 247,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "337.93",
+      "python": "337.93",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 248,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "481915144.00",
+      "python": "481915144.00",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 249,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-35.35",
+      "python": "-35.35",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 250,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "49.95",
+      "python": "49.95",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 251,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-856.87",
+      "python": "-856.87",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 252,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-10.17",
+      "python": "-10.17",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 253,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1475.49",
+      "python": "-1475.49",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 254,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-62288222.38",
+      "python": "-62288222.38",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 255,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "992014639.45",
+      "python": "992014639.45",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 256,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "306006296.52",
+      "python": "306006296.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 257,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-21.10",
+      "python": "-21.10",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 258,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-90.66",
+      "python": "-90.66",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 259,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1484.42",
+      "python": "-1484.42",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 260,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "160296608.31",
+      "python": "160296608.31",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 261,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "41.07",
+      "python": "41.07",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 262,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-77.52",
+      "python": "-77.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 263,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-16141966.79",
+      "python": "-16141966.79",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 264,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-165.67",
+      "python": "-165.67",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 265,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "556.58",
+      "python": "556.58",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 266,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-20.60",
+      "python": "-20.60",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 267,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "30.91",
+      "python": "30.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 268,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1808.89",
+      "python": "-1808.89",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 269,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-211261858.51",
+      "python": "-211261858.51",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 270,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-828285338.46",
+      "python": "-828285338.46",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 271,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-471.93",
+      "python": "-471.93",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 272,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-40.20",
+      "python": "-40.20",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 273,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "621.91",
+      "python": "621.91",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 274,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "351732491.52",
+      "python": "351732491.52",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 275,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-2613.18",
+      "python": "-2613.18",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 276,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-227.95",
+      "python": "-227.95",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 277,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "615439063.61",
+      "python": "615439063.61",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 278,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "7.14",
+      "python": "7.14",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 279,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-102.36",
+      "python": "-102.36",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 280,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3185.80",
+      "python": "3185.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 281,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1421.72",
+      "python": "-1421.72",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 282,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "33.21",
+      "python": "33.21",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 283,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "400530598.76",
+      "python": "400530598.76",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 284,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1299.53",
+      "python": "1299.53",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 285,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-509945942.92",
+      "python": "-509945942.92",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 286,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1907.02",
+      "python": "-1907.02",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 287,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-231.46",
+      "python": "-231.46",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 288,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-34.87",
+      "python": "-34.87",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 289,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3421.04",
+      "python": "3421.04",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 290,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-3040.90",
+      "python": "-3040.90",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 291,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-1274.32",
+      "python": "-1274.32",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 292,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-12.83",
+      "python": "-12.83",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 293,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-212.60",
+      "python": "-212.60",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 294,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "73.18",
+      "python": "73.18",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 295,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-112807771.60",
+      "python": "-112807771.60",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 296,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "3231.63",
+      "python": "3231.63",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 297,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-184.87",
+      "python": "-184.87",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 298,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "253.88",
+      "python": "253.88",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 299,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "1278.80",
+      "python": "1278.80",
+      "match": true,
+      "input_snapshot": null
+    },
+    {
+      "module": "CBACT04C",
+      "id": 300,
+      "field": "WS-MONTHLY-INT",
+      "cobol": "-245.45",
+      "python": "-245.45",
+      "match": true,
+      "input_snapshot": null
+    }
+  ]
+}

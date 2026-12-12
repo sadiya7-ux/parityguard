@@ -12,12 +12,23 @@ from ai_layer import config
 from ai_layer.adapter import append_cli_adapter, evaluate
 from ai_layer.budget import BudgetExceeded
 from ai_layer.experiments import run_experiments, run_preflight
-from ai_layer.gemini_client import FakeGeminiClient
-from ai_layer.guards import HeldOutLeakError, HeldOutSourceError, guard_outgoing_prompt, load_heldout_ids_from_jsonl
+from ai_layer.gemini_client import FakeGeminiClient, GeminiClient
+from ai_layer.guards import (
+    HeldOutLeakError,
+    HeldOutPromptData,
+    HeldOutSourceError,
+    guard_outgoing_prompt,
+    load_heldout_ids_from_jsonl,
+)
 from ai_layer.repair import select_representative_diffs
 from ai_layer.run_arm import _repair_set_diffs_from_report, run_arm
 from ai_layer.schemas import DiffReport, DiffRow
-from tests.fixtures.mock_bundles import REPO_ROOT, build_carddemo_mock_bundle
+from tests.fixtures.mock_bundles import (
+    FIXTURES_DIR,
+    REPO_ROOT,
+    build_carddemo_mock_bundle,
+    build_mock_bundle_from_cbl,
+)
 
 
 def _cbact04c_run_from_reference(*, broken: bool = False) -> str:
@@ -60,6 +71,10 @@ def test_real_verifier_with_carddemo_reference_and_broken_diff(tmp_path: Path) -
     report_ok = evaluate(py_ref, "CBACT04C")
     assert report_ok.verifier_mode == "real"
     assert report_ok.parity is True
+    repair_report = evaluate(py_ref, "CBACT04C", record_split="repair")
+    assert repair_report.total_fields_checked == 300
+    assert repair_report.heldout_field_mismatches == 0
+    assert all(1 <= row.id <= 300 for row in repair_report.diffs)
 
     valid_line = next(iter(bundle.source_line_map.keys()))
     rules_json = json.dumps(
@@ -116,6 +131,71 @@ def test_heldout_guard_matches_real_generator_jsonl() -> None:
         guard_outgoing_prompt('{"id": 301, "cobol": "0.00"}', heldout_ids=heldout_ids)
     with pytest.raises(HeldOutLeakError):
         guard_outgoing_prompt("Mismatch on id=301", heldout_ids=heldout_ids)
+
+
+def test_heldout_input_and_cobol_output_values_are_blocked() -> None:
+    heldout_input = {
+        "id": 9001,
+        "split": "heldout",
+        "fields": {"TRAN-CAT-BAL": "987654321.23"},
+    }
+    heldout_output = {
+        "id": 9001,
+        "fields": {"WS-MONTHLY-INT": "876543210.98"},
+        "error": None,
+    }
+    with pytest.raises(HeldOutLeakError, match="held-out input value"):
+        guard_outgoing_prompt(
+            "Context value 987654321.23",
+            heldout_ids=[9001],
+            heldout_input_records=[heldout_input],
+        )
+    with pytest.raises(HeldOutLeakError, match="held-out COBOL output"):
+        guard_outgoing_prompt(
+            'Example: "876543210.98"',
+            heldout_ids=[9001],
+            heldout_cobol_outputs=[heldout_output],
+        )
+
+
+def test_run_arm_blocks_value_leak_before_gemini_request(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bundle = build_mock_bundle_from_cbl(FIXTURES_DIR / "ROUNDTEST.cbl")
+    client = GeminiClient(
+        log_path=tmp_path / "gemini_calls.jsonl",
+        max_retries=0,
+    )
+    network_calls: list[str] = []
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: network_calls.append("catalog"))
+    monkeypatch.setattr(client, "_call_api", lambda prompt, model: network_calls.append("generate"))
+    heldout_data = HeldOutPromptData(
+        ids=(9001,),
+        input_records=(
+            {
+                "id": 9001,
+                "split": "heldout",
+                "fields": {"TRAN-CAT-BAL": "987654321.23"},
+            },
+        ),
+        cobol_outputs=(),
+    )
+    meta = run_arm(
+        bundle,
+        "A",
+        1,
+        client,
+        output_root=tmp_path / "blocked",
+        heldout_ids=[9001],
+        heldout_prompt_data=heldout_data,
+        use_hints=True,
+        hint_text="held-out value: 987654321.23",
+    )
+    assert meta["status"] == "EXEC_ERROR"
+    assert "held-out input value" in meta["failure_details"]["message"]
+    assert network_calls == []
+    assert client.api_attempts == 0
 
 
 def test_smoke_mode_guards_and_confirmation(

@@ -10,7 +10,7 @@ from ai_layer.config import MAX_INPUT_TOKENS, MODEL_MAIN
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, estimate_input_tokens
 from ai_layer.gemini_client import GeminiClient
 from ai_layer.guards import guard_outgoing_prompt, strip_python_fences
-from ai_layer.prompt_renderer import render_prompt
+from ai_layer.prompt_renderer import render_prompt, result_pic_facts
 from ai_layer.schemas import ArmName, GenResult, ModuleBundle
 
 
@@ -31,14 +31,16 @@ def _run_baseline(
             f"Cannot translate {module_bundle.status} module '{module_bundle.module_name}': {reasons}"
         )
 
-    prompt = render_prompt(
-        template_name,
-        {
-            "module_name": module_bundle.module_name,
-            "numbered_source": module_bundle.numbered_source,
-            "io_contract": json.dumps(module_bundle.io_contract.model_dump(), indent=2),
-        },
-    )
+    variables = {
+        "module_name": module_bundle.module_name,
+        "numbered_source": module_bundle.numbered_source,
+        "io_contract": json.dumps(module_bundle.io_contract.model_dump(), indent=2),
+    }
+    if arm == "B":
+        variables["result_pic_facts"] = result_pic_facts(
+            module_bundle.analysis_json, module_bundle.io_contract
+        )
+    prompt = render_prompt(template_name, variables)
 
     guard_outgoing_prompt(
         prompt,

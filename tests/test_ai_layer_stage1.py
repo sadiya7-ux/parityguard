@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import subprocess
 import sys
@@ -228,9 +229,19 @@ def test_real_client_tags_successful_log_row(tmp_path: Path, monkeypatch: pytest
         module="TEST",
         run_idx=1,
         step="translate",
+        audit_dir=tmp_path / "audit",
+        pre_call_guard=lambda _: None,
     )
     record = json.loads(client.log_path.read_text(encoding="utf-8").splitlines()[0])
     assert record["client"] == "gemini"
+    audit_paths = list((tmp_path / "audit").glob("*.json"))
+    assert len(audit_paths) == 1
+    audit = json.loads(audit_paths[0].read_text(encoding="utf-8"))
+    assert audit["prompt_text"] == "prompt"
+    assert audit["response_text"] == "ok"
+    assert audit["prompt_version"] == config.PROMPT_VERSION
+    assert audit["prompt_sha256"] == hashlib.sha256(b"prompt").hexdigest()
+    assert audit["response_sha256"] == hashlib.sha256(b"ok").hexdigest()
 
 
 def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -254,6 +265,8 @@ def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch:
             module="CBACT04C",
             run_idx=1,
             step="translate",
+            audit_dir=tmp_path / "audit",
+            pre_call_guard=lambda _: None,
         )
 
     assert attempts == [config.MODEL_MAIN]
@@ -284,6 +297,8 @@ def test_real_retry_attempts_consume_run_cap(tmp_path: Path, monkeypatch: pytest
             run_idx=1,
             step="translate",
             budget_tracker=tracker,
+            audit_dir=tmp_path / "audit",
+            pre_call_guard=lambda _: None,
         )
 
     assert attempts == [config.MODEL_MAIN]
@@ -292,6 +307,9 @@ def test_real_retry_attempts_consume_run_cap(tmp_path: Path, monkeypatch: pytest
     records = [json.loads(line) for line in client.log_path.read_text(encoding="utf-8").splitlines()]
     assert len(records) == 1
     assert records[0]["client"] == "gemini"
+    audit_records = list((tmp_path / "audit").glob("*.json"))
+    assert len(audit_records) == 1
+    assert json.loads(audit_records[0].read_text(encoding="utf-8"))["response_text"] == ""
 
 
 def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

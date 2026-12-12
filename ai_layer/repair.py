@@ -13,7 +13,7 @@ from ai_layer.config import MAX_INPUT_TOKENS, MAX_REPAIRS, MODEL_MAIN
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, estimate_input_tokens
 from ai_layer.gemini_client import GeminiClient
 from ai_layer.guards import HeldOutLeakError, HeldOutSourceError, guard_outgoing_prompt, strip_python_fences
-from ai_layer.prompt_renderer import render_prompt
+from ai_layer.prompt_renderer import render_prompt, result_pic_facts
 from ai_layer.schemas import GenResult, IOContract, ModuleBundle, RulesFile
 
 MAX_REPRESENTATIVE_DIFFS = 10
@@ -129,6 +129,9 @@ def repair(
             "module_name": module_bundle.module_name,
             "numbered_source": module_bundle.numbered_source,
             "analysis_json": json.dumps(module_bundle.analysis_json.model_dump(), indent=2),
+            "result_pic_facts": result_pic_facts(
+                module_bundle.analysis_json, io_contract
+            ),
             "io_contract": json.dumps(io_contract.model_dump(), indent=2),
             "rules_json": json.dumps(rules.model_dump(), indent=2),
             "prev_code": prev_code,

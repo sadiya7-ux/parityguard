@@ -1,0 +1,117 @@
+{
+  "module_name": "CBACT04C",
+  "rules": [
+    {
+      "rule_id": "R001",
+      "description": "Increment record count by 1 for each transaction category balance record read.",
+      "cobol_file": "CBACT04C.cbl",
+      "line_start": 256,
+      "line_end": 256,
+      "paragraph_or_section": "PROCEDURE DIVISION",
+      "fields": [
+        {
+          "name": "WS-RECORD-COUNT",
+          "pic": "PIC 9(09)"
+        }
+      ],
+      "risk_flags": [
+        "SIZE_ERROR_UNHANDLED"
+      ],
+      "unverified_citation": false,
+      "citation_error": null
+    },
+    {
+      "rule_id": "R002",
+      "description": "Add total interest amount accumulated for the account to the current account balance before updating.",
+      "cobol_file": "CBACT04C.cbl",
+      "line_start": 416,
+      "line_end": 416,
+      "paragraph_or_section": "1050-UPDATE-ACCOUNT",
+      "fields": [
+        {
+          "name": "WS-TOTAL-INT",
+          "pic": "PIC S9(09)V99."
+        },
+        {
+          "name": "ACCT-CURR-BAL",
+          "pic": "PIC S9(10)V99."
+        }
+      ],
+      "risk_flags": [
+        "SIZE_ERROR_UNHANDLED"
+      ],
+      "unverified_citation": false,
+      "citation_error": null
+    },
+    {
+      "rule_id": "R003",
+      "description": "Compute monthly interest by multiplying transaction category balance by disclosure interest rate and dividing by 1200.",
+      "cobol_file": "CBACT04C.cbl",
+      "line_start": 528,
+      "line_end": 529,
+      "paragraph_or_section": "1300-COMPUTE-INTEREST",
+      "fields": [
+        {
+          "name": "WS-MONTHLY-INT",
+          "pic": "PIC S9(09)V99."
+        },
+        {
+          "name": "TRAN-CAT-BAL",
+          "pic": "PIC S9(09)V99."
+        },
+        {
+          "name": "DIS-INT-RATE",
+          "pic": "PIC S9(04)V99."
+        }
+      ],
+      "risk_flags": [
+        "COMPUTE_NO_ROUNDED",
+        "SIZE_ERROR_UNHANDLED"
+      ],
+      "unverified_citation": false,
+      "citation_error": null
+    },
+    {
+      "rule_id": "R004",
+      "description": "Accumulate calculated monthly interest into total interest for the account.",
+      "cobol_file": "CBACT04C.cbl",
+      "line_start": 531,
+      "line_end": 531,
+      "paragraph_or_section": "1300-COMPUTE-INTEREST",
+      "fields": [
+        {
+          "name": "WS-MONTHLY-INT",
+          "pic": "PIC S9(09)V99."
+        },
+        {
+          "name": "WS-TOTAL-INT",
+          "pic": "PIC S9(09)V99."
+        }
+      ],
+      "risk_flags": [
+        "SIZE_ERROR_UNHANDLED"
+      ],
+      "unverified_citation": false,
+      "citation_error": null
+    },
+    {
+      "rule_id": "R005",
+      "description": "Increment transaction ID suffix counter by 1 before generating a new transaction ID.",
+      "cobol_file": "CBACT04C.cbl",
+      "line_start": 538,
+      "line_end": 538,
+      "paragraph_or_section": "1300-B-WRITE-TX",
+      "fields": [
+        {
+          "name": "WS-TRANID-SUFFIX",
+          "pic": "PIC 9(06)"
+        }
+      ],
+      "risk_flags": [
+        "SIZE_ERROR_UNHANDLED"
+      ],
+      "unverified_citation": false,
+      "citation_error": null
+    }
+  ]
+}
