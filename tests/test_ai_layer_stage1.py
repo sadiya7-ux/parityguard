@@ -12,6 +12,7 @@ import pytest
 
 from ai_layer import config
 from ai_layer.adapter import append_cli_adapter
+from ai_layer.budget import BudgetExceeded, BudgetTracker
 from ai_layer.extract import InputTokenLimitError, UnsupportedModuleError, extract_rules, validate_citations
 from ai_layer.gemini_client import (
     DailyQuotaExceeded,
@@ -195,14 +196,14 @@ def test_fake_client_retry_and_permanent_failure(tmp_path: Path) -> None:
     assert res.text == '{"ok": true}'
     assert len(retry_client.calls) == 3
     assert len(retry_client.sleep_delays) == 2
-    assert len(seen_callbacks) == 1
+    assert len(seen_callbacks) == 3
 
     fail_client = FakeGeminiClient.permanent_failure_scenario(status_code=503, log_path=log_path)
     with pytest.raises(TransientGeminiError):
         fail_client.generate("prompt", "fake-model", arm="C", module="TEST", run_idx=1, step="extract")
     assert len(fail_client.calls) == config.MAX_RETRIES + 1
     records = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
-    assert len(records) == 2
+    assert len(records) == config.MAX_RETRIES + 1 + 3
     assert all(record["client"] == "fake" for record in records)
 
 
@@ -260,6 +261,37 @@ def test_real_client_does_not_retry_daily_quota_429(tmp_path: Path, monkeypatch:
     record = json.loads((tmp_path / "daily.jsonl").read_text(encoding="utf-8").splitlines()[0])
     assert record["quota_exhausted"] == "daily"
     assert record["client"] == "gemini"
+    assert client.api_attempts == 1
+
+
+def test_real_retry_attempts_consume_run_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tracker = BudgetTracker(tmp_path / "budget.json", run_call_cap=1)
+    client = GeminiClient(log_path=tmp_path / "calls.jsonl", max_retries=1)
+    attempts: list[str] = []
+    monkeypatch.setattr(client, "_validate_model_catalog", lambda: None)
+
+    def fail_once(prompt: str, model: str):
+        attempts.append(model)
+        raise TransientGeminiError(503, "temporary unavailable")
+
+    monkeypatch.setattr(client, "_call_api", fail_once)
+    with pytest.raises(BudgetExceeded, match="Run call cap exceeded"):
+        client.generate(
+            "prompt",
+            config.MODEL_MAIN,
+            arm="A",
+            module="TEST",
+            run_idx=1,
+            step="translate",
+            budget_tracker=tracker,
+        )
+
+    assert attempts == [config.MODEL_MAIN]
+    assert client.api_attempts == 1
+    assert tracker.used_calls == 1
+    records = [json.loads(line) for line in client.log_path.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 1
+    assert records[0]["client"] == "gemini"
 
 
 def test_real_client_fails_loudly_on_todo_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

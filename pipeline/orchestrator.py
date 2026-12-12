@@ -6,12 +6,15 @@ import json
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from cobol.diff import diff_outputs, split_diff_summary
 from cobol.runner import run_cobol
 from cobol.schemas import REPO_ROOT, SUPPORTED_MODULES
 from pipeline.sandbox import run_python
+
+if TYPE_CHECKING:
+    from ai_layer.budget import BudgetTracker
 
 
 class Orchestrator:
@@ -89,6 +92,9 @@ def run_pipeline(
     *,
     client: Any = None,
     candidate: str | Path | None = None,
+    budget_tracker: BudgetTracker | None = None,
+    results_dir: str | Path | None = None,
+    work_dir: str | Path | None = None,
 ) -> dict[str, Any]:
     """Run COBOL and a Python candidate, producing one CONTRACT.md summary."""
     from ai_layer.gemini_client import FakeGeminiClient
@@ -99,6 +105,8 @@ def run_pipeline(
     gemini_calls = 0
     verifier_mode = "fixture"
     run_meta: dict[str, Any] | None = None
+    field_diffs: dict[str, int] | None = None
+    budget_used_before = budget_tracker.used_calls if budget_tracker is not None else 0
 
     path = Path(cbl_path)
     if not path.is_absolute():
@@ -132,6 +140,7 @@ def run_pipeline(
                 int(run),
                 client,
                 output_root=Path(tmp),
+                budget_tracker=budget_tracker,
                 dry_run=dry_run,
                 heldout_ids=heldout_ids,
             )
@@ -139,14 +148,30 @@ def run_pipeline(
             verifier_mode = str(run_meta.get("verifier_mode", "fixture"))
             model_ids = run_meta.get("model_ids") or {}
             model_id = str(model_ids.get("main", ""))
+            run_dir = Path(tmp) / module / arm_name / f"run_{int(run)}"
+            diff_files = sorted(
+                run_dir.glob("diff_v*.json"),
+                key=lambda p: int(p.stem.removeprefix("diff_v")),
+            )
+            if diff_files:
+                diff_data = json.loads(diff_files[-1].read_text(encoding="utf-8"))
+                field_diffs = {
+                    key: int(diff_data.get(key, 0))
+                    for key in (
+                        "total_fields_checked",
+                        "field_mismatches",
+                        "repair_field_mismatches",
+                        "heldout_field_mismatches",
+                    )
+                }
             code_files = sorted(
-                (Path(tmp) / module / arm_name / f"run_{int(run)}").glob("code_v*.py"),
+                run_dir.glob("code_v*.py"),
                 key=lambda p: p.name,
             )
             if not code_files:
                 py_candidate = _reference_candidate(module)
             else:
-                candidate_dir = REPO_ROOT / "data" / "work"
+                candidate_dir = Path(work_dir) if work_dir is not None else REPO_ROOT / "data" / "work"
                 candidate_dir.mkdir(parents=True, exist_ok=True)
                 py_candidate = candidate_dir / f"{module}_{arm_name}_candidate.py"
                 py_candidate.write_text(code_files[-1].read_text(encoding="utf-8"), encoding="utf-8")
@@ -155,13 +180,16 @@ def run_pipeline(
     if not py_candidate.is_absolute():
         py_candidate = REPO_ROOT / py_candidate
 
-    python_out = REPO_ROOT / "data" / "work" / f"{module}_python_out.jsonl"
-    execution_ok, execution_error = run_python(py_candidate, inputs, python_out)
-    if execution_ok:
-        diffs = diff_outputs(cobol_out, str(python_out))
-        summary = split_diff_summary(diffs, inputs)
-    else:
-        diffs = []
+    run_failure = run_meta and run_meta.get("status") in {
+        "API_ERROR",
+        "BUDGET_STOP",
+        "EXEC_ERROR",
+        "UNSUPPORTED",
+    }
+    if run_failure:
+        execution_ok = False
+        failure_details = run_meta.get("failure_details") or {}
+        execution_error = str(failure_details.get("message") or run_meta["status"])
         summary = {
             "parity": False,
             "total_fields_checked": 0,
@@ -169,15 +197,35 @@ def run_pipeline(
             "repair_field_mismatches": 0,
             "heldout_field_mismatches": 0,
         }
+    else:
+        work_root = Path(work_dir) if work_dir is not None else REPO_ROOT / "data" / "work"
+        work_root.mkdir(parents=True, exist_ok=True)
+        python_out = work_root / f"{module}_python_out.jsonl"
+        execution_ok, execution_error = run_python(py_candidate, inputs, python_out)
+        if execution_ok:
+            diffs = diff_outputs(cobol_out, str(python_out))
+            summary = split_diff_summary(diffs, inputs)
+        else:
+            summary = {
+                "parity": False,
+                "total_fields_checked": 0,
+                "field_mismatches": 0,
+                "repair_field_mismatches": 0,
+                "heldout_field_mismatches": 0,
+            }
 
-    status, reason = status_for_result(
-        dry_run=dry_run,
-        client=client_kind,
-        gemini_calls=gemini_calls,
-        verifier_mode=("fixture" if dry_run else verifier_mode),
-        execution_ok=execution_ok,
-        summary=summary,
-    )
+    if run_failure:
+        status = str(run_meta["status"])
+        reason = "daily_quota_exceeded" if (run_meta.get("failure_details") or {}).get("error_type") == "DailyQuotaExceeded" else status.lower()
+    else:
+        status, reason = status_for_result(
+            dry_run=dry_run,
+            client=client_kind,
+            gemini_calls=gemini_calls,
+            verifier_mode=("fixture" if dry_run else verifier_mode),
+            execution_ok=execution_ok,
+            summary=summary,
+        )
     if dry_run:
         verifier_mode = "fixture"
         model_id = ""
@@ -191,20 +239,27 @@ def run_pipeline(
         "client": client_kind,
         "model_id": model_id,
         "verifier_mode": verifier_mode,
-        "repair_attempts": 0,
+        "repair_attempts": int((run_meta or {}).get("repair_attempts", 0)),
         "repair_set_mismatches": int(summary.get("repair_field_mismatches", 0)),
         "heldout_mismatches": int(summary.get("heldout_field_mismatches", 0)),
+        "field_diffs": field_diffs or {
+            "total_fields_checked": int(summary.get("total_fields_checked", 0)),
+            "field_mismatches": int(summary.get("field_mismatches", 0)),
+            "repair_field_mismatches": int(summary.get("repair_field_mismatches", 0)),
+            "heldout_field_mismatches": int(summary.get("heldout_field_mismatches", 0)),
+        },
         "seconds": round(time.monotonic() - started, 4),
-        "tokens_in": 0,
-        "tokens_out": 0,
-        "cost_inr": 0.0,
-        "gemini_calls": 0,
+        "model_time_s": float((run_meta or {}).get("wall_time_s", 0.0)),
+        "tokens_in": int((run_meta or {}).get("tokens_in", 0)),
+        "tokens_out": int((run_meta or {}).get("tokens_out", 0)),
+        "cost_inr": float((run_meta or {}).get("cost_inr", 0.0)),
+        "gemini_calls": max(0, budget_tracker.used_calls - budget_used_before) if budget_tracker else gemini_calls,
         "manual_fixes": 0,
     }
     if execution_error:
         result["execution_error"] = execution_error
 
-    result_dir = REPO_ROOT / "data" / "results"
+    result_dir = Path(results_dir) if results_dir is not None else REPO_ROOT / "data" / "results"
     result_dir.mkdir(parents=True, exist_ok=True)
     result_path = result_dir / f"{module}_{arm_name}_run{int(run)}.json"
     result_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

@@ -143,6 +143,32 @@ def test_budget_refreshes_stale_limits_and_preserves_120_call_cap(tmp_path: Path
     assert state["model_limits"] == config.LIMITS
 
 
+def test_run_call_cap_is_additional_and_preserves_global_cap(tmp_path: Path) -> None:
+    tracker = BudgetTracker(tmp_path / "budget.json", run_call_cap=8)
+    assert tracker.remaining_calls == 8
+    for run_idx in range(1, 9):
+        tracker.reserve_call(
+            arm="C",
+            module="M",
+            run_idx=run_idx,
+            step="translate",
+            model=config.MODEL_MAIN,
+        )
+
+    assert tracker.used_calls == 8
+    assert tracker.remaining_calls == 0
+    state = json.loads((tmp_path / "budget.json").read_text(encoding="utf-8"))
+    assert state["call_budget"] == 120
+    with pytest.raises(BudgetExceeded, match="Run call cap exceeded"):
+        tracker.reserve_call(
+            arm="C",
+            module="M",
+            run_idx=9,
+            step="repair",
+            model=config.MODEL_MAIN,
+        )
+
+
 def test_budget_persists_across_sessions(tmp_path: Path) -> None:
     """BudgetTracker persists used_calls in budget.json across separate instances."""
     budget_path = tmp_path / "budget.json"

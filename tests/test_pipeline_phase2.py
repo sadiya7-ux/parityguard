@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -52,23 +54,52 @@ class PipelinePhase2Tests(unittest.TestCase):
             "    q=(((b*r)/Decimal(1200)).quantize(Decimal('0.01'), rounding=ROUND_DOWN))\n"
             "    return {'WS-MONTHLY-INT': f'{q:.2f}'}\n"
         )
-        client = FakeGeminiClient(responses=[rules, ref_code])
-        result = run_pipeline(
-            REPO_ROOT / "cobol" / "CBACT04C.cbl",
-            arm="C",
-            run=1,
-            client=client,
-        )
-        self.assertIn(result["status"], {"DRY_RUN_PARITY", "DRY_RUN_UNVERIFIED"})
-        self.assertTrue(result["dry_run"])
-        self.assertEqual(result["client"], "fake")
-        self.assertEqual(result["verifier_mode"], "fixture")
-        self.assertNotEqual(result["status"], "VERIFIED")
-        path = REPO_ROOT / "data" / "results" / "CBACT04C_C_run1.json"
-        self.assertTrue(path.is_file())
-        saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(saved["module"], "CBACT04C")
-        self.assertEqual(saved["status"], result["status"])
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_root = Path(tmp)
+            client = FakeGeminiClient(
+                responses=[rules, ref_code],
+                log_path=temp_root / "fake_calls.jsonl",
+            )
+            result = run_pipeline(
+                REPO_ROOT / "cobol" / "CBACT04C.cbl",
+                arm="C",
+                run=1,
+                client=client,
+                results_dir=temp_root / "results",
+                work_dir=temp_root / "work",
+            )
+            self.assertIn(result["status"], {"DRY_RUN_PARITY", "DRY_RUN_UNVERIFIED"})
+            self.assertTrue(result["dry_run"])
+            self.assertEqual(result["client"], "fake")
+            self.assertEqual(result["verifier_mode"], "fixture")
+            self.assertNotEqual(result["status"], "VERIFIED")
+            self.assertGreater(result["tokens_in"], 0)
+            self.assertEqual(result["gemini_calls"], 0)
+            path = temp_root / "results" / "CBACT04C_C_run1.json"
+            self.assertTrue(path.is_file())
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["module"], "CBACT04C")
+            self.assertEqual(saved["status"], result["status"])
+            self.assertEqual(saved["field_diffs"], result["field_diffs"])
+
+    def test_run_eval_live_passes_run_call_cap(self) -> None:
+        import run_eval
+
+        with (
+            patch("run_eval.run_pipeline", return_value={"dry_run": False}) as run_pipeline,
+            patch("ai_layer.budget.BudgetTracker") as budget_tracker,
+            patch("ai_layer.gemini_client.GeminiClient") as gemini_client,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            exit_code = run_eval.main(
+                ["--module", "CBACT04C", "--arm", "C", "--live", "--max-calls", "8"]
+            )
+
+        self.assertEqual(exit_code, 0)
+        budget_tracker.assert_called_once_with(run_call_cap=8)
+        gemini_client.assert_called_once_with()
+        self.assertIs(run_pipeline.call_args.kwargs["client"], gemini_client.return_value)
+        self.assertIs(run_pipeline.call_args.kwargs["budget_tracker"], budget_tracker.return_value)
 
     def test_real_gemini_real_verifier_passing_heldout_can_verify(self) -> None:
         status, reason = status_for_result(
