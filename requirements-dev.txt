@@ -1,3 +1,4 @@
 -r requirements.txt
 pydantic>=2.0.0
 pytest>=8.0.0
+pypdf>=5.0.0
