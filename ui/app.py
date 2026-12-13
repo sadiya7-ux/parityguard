@@ -15,14 +15,16 @@ st.set_page_config(
     layout="wide",
 )
 
-from ui.config import SUPPORTED_MODULES
-from ui.data_loader import data_source_label, load_diffs, load_runs
+from ui.config import LIVE_URL, REPO_URL, SUPPORTED_MODULES
+from ui.data_loader import data_source_label, load_diffs, load_mutant_study, load_oracle_risk, load_runs
+from ui.theme import inject_theme_css
 
+inject_theme_css()
 st.session_state.setdefault("selected_module", "CBACT04C")
 
 with st.sidebar:
-    st.markdown("### PARITYGUARD")
-    st.caption("COBOL to Python verification")
+    st.markdown("### :material/verified_user: PARITYGUARD")
+    st.caption("Verified AI COBOL-to-Python Modernization")
     module = st.selectbox(
         "Selected module",
         SUPPORTED_MODULES,
@@ -38,24 +40,42 @@ with st.sidebar:
     else:
         st.info(source)
 
-pages = [
-    st.Page(str(ROOT / "ui" / "app_pages" / "overview.py"), title="Overview", icon=":material/dashboard:",
-            help="Current module metrics, run status, and verification summary."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "module_explorer.py"), title="Module Explorer", icon=":material/folder_open:",
-            help="Inspect module inputs, fields, source artifacts, and data availability."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "diff_reviewer.py"), title="Diff Reviewer", icon=":material/table_view:",
-            help="Search field diffs and save Accept, Edit, or Reject decisions."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "risk_analysis.py"), title="Risk Analysis", icon=":material/priority_high:",
-            help="Review evidence-backed mismatch categories and severity."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "comparison.py"), title="A/B/C Comparison", icon=":material/compare_arrows:",
-            help="Compare parity, cost, tokens, repairs, and execution measurements."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "traceability.py"), title="Traceability", icon=":material/account_tree:",
-            help="Trace source lines through tests, diffs, and reviewer decisions."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "evidence_report.py"), title="Evidence Reports", icon=":material/description:",
-            help="Generate and download a one-page verification report."),
-    st.Page(str(ROOT / "ui" / "app_pages" / "review_history.py"), title="Review History", icon=":material/history:",
-            help="Inspect persisted reviewer decisions."),
-]
+    mutants = load_mutant_study()
+    oracle = load_oracle_risk()
+    with st.container(border=True):
+        if mutants:
+            st.caption(f"Seeded faults: **{mutants.get('summary_text', 'n/a')}**")
+        if oracle:
+            st.caption(f"Oracle check (`-std=ibm`): **{oracle.get('agrees_std_ibm', '?')}/{oracle.get('total_cases', 10)} agree**")
+        st.caption(f"[GitHub]({REPO_URL}) · [Live App]({LIVE_URL})")
+
+pages = {
+    "Verification": [
+        st.Page(str(ROOT / "ui" / "app_pages" / "overview.py"), title="Overview", icon=":material/dashboard:",
+                help="Module verification KPIs, 0-100% parity charts, and repair convergence."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "live_sandbox.py"), title="Live Sandbox", icon=":material/play_circle:",
+                help="Run live edge-case inputs through Oracle vs Arm A / B / C translators."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "comparison.py"), title="A/B/C Comparison", icon=":material/compare_arrows:",
+                help="Compare per-run parity, latency, tokens, cost, and audit logs."),
+    ],
+    "Code & Forensics": [
+        st.Page(str(ROOT / "ui" / "app_pages" / "diff_reviewer.py"), title="Diff Reviewer", icon=":material/table_view:",
+                help="Inspect real typed COBOL vs Python diffs and persist reviewer decisions."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "risk_analysis.py"), title="Risk, Mutants & Oracle", icon=":material/priority_high:",
+                help="Review mismatch risks, 20 seeded-fault mutants, and z/OS vs GnuCOBOL checks."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "traceability.py"), title="Traceability", icon=":material/account_tree:",
+                help="Trace COBOL lines -> cited rules -> test cases -> diffs -> decisions."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "module_explorer.py"), title="Module Explorer", icon=":material/folder_open:",
+                help="Compare COBOL vs Python code, I/O contracts, rules, and 500 PIC inputs."),
+    ],
+    "Governance": [
+        st.Page(str(ROOT / "ui" / "app_pages" / "evidence_report.py"), title="Evidence Reports", icon=":material/description:",
+                help="Preview and export signed/watermarked 1-page ReportLab PDF evidence reports."),
+        st.Page(str(ROOT / "ui" / "app_pages" / "review_history.py"), title="Review History", icon=":material/history:",
+                help="Audit persisted human reviewer decisions and export CSV."),
+    ],
+}
+
 page = st.navigation(pages, position="sidebar")
 st.title(page.title, icon=page.icon)
 page.run()

@@ -221,6 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+reports/
+data/review_decisions.json
 
 # ParityGuard generated binaries, work artifacts, and ISAM files
 data/work/

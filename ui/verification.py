@@ -71,11 +71,17 @@ def risk_category(cobol: Any, python: Any, field: str, match: bool) -> tuple[str
         p_dec = Decimal(p)
         if c_dec != 0 and p_dec == 0:
             return "Decimal precision problem", "High"
+        if abs(abs(p_dec) - abs(c_dec)) >= Decimal("100000000") or (
+            abs(p_dec) >= Decimal("1000000000") and abs(c_dec) < Decimal("1000000000")
+        ):
+            return "Overflow", "High"
         if c_dec.as_tuple().exponent != p_dec.as_tuple().exponent:
             return "Decimal precision problem", "Medium"
         if abs(c_dec - p_dec) <= Decimal("0.01"):
             if "0.075" in f"{c}|{p}" or "0.075" in f"{c_dec}|{p_dec}":
                 return "Half-cent rounding discrepancy", "Medium"
+            return "Rounding error", "Medium"
+        if abs(c_dec - p_dec) <= Decimal("1.00"):
             return "Rounding error", "Medium"
     except Exception:
         pass
