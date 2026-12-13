@@ -1,0 +1,110 @@
+{
+  "DRY_RUN": false,
+  "arms": {
+    "A": {
+      "total_runs": 5,
+      "parity_rate": 0.0,
+      "modules_fully_verified": 0,
+      "time_s": {
+        "median": 8.9007,
+        "min": 8.3494,
+        "max": 59.8024
+      },
+      "tokens_total": {
+        "median": 11168.0,
+        "min": 11155.0,
+        "max": 11233.0
+      },
+      "cost_inr": {
+        "median": 0.0785,
+        "min": 0.0781,
+        "max": 0.0802
+      },
+      "repair_attempts": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "status_counts": {
+        "MISMATCH": 5
+      },
+      "unsupported_modules": [],
+      "invalid_citations_count": 0,
+      "failed_run_paths": [
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/A/run_1",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/A/run_2",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/A/run_3",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/A/run_4",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/A/run_5"
+      ]
+    },
+    "B": {
+      "total_runs": 5,
+      "parity_rate": 0.0,
+      "modules_fully_verified": 0,
+      "time_s": {
+        "median": 9.1165,
+        "min": 7.6919,
+        "max": 12.2241
+      },
+      "tokens_total": {
+        "median": 11924.0,
+        "min": 11720.0,
+        "max": 11961.0
+      },
+      "cost_inr": {
+        "median": 0.0916,
+        "min": 0.0863,
+        "max": 0.0926
+      },
+      "repair_attempts": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "status_counts": {
+        "MISMATCH": 5
+      },
+      "unsupported_modules": [],
+      "invalid_citations_count": 0,
+      "failed_run_paths": [
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/B/run_1",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/B/run_2",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/B/run_3",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/B/run_4",
+        "/home/sadiya/parityguard/results/ai_layer/CBACT04C/B/run_5"
+      ]
+    },
+    "C": {
+      "total_runs": 5,
+      "parity_rate": 1.0,
+      "modules_fully_verified": 1,
+      "time_s": {
+        "median": 36.5136,
+        "min": 29.773,
+        "max": 45.4002
+      },
+      "tokens_total": {
+        "median": 75425.0,
+        "min": 74927.0,
+        "max": 102145.0
+      },
+      "cost_inr": {
+        "median": 0.5381,
+        "min": 0.5299,
+        "max": 0.7252
+      },
+      "repair_attempts": {
+        "median": 1.0,
+        "min": 1.0,
+        "max": 2.0
+      },
+      "status_counts": {
+        "PARITY": 5
+      },
+      "unsupported_modules": [],
+      "invalid_citations_count": 0,
+      "failed_run_paths": []
+    }
+  }
+}

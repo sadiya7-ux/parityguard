@@ -1,0 +1,34 @@
+{
+  "DRY_RUN": false,
+  "module": "CBACT04C",
+  "arm": "C",
+  "run_idx": 1,
+  "model_ids": {
+    "main": "gemini-3.5-flash-lite",
+    "extract": "gemini-3.5-flash-lite"
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "max_output_tokens": 8192,
+  "prompt_version": "v2",
+  "result_dir": "/home/sadiya/parityguard/results/ai_layer/CBACT04C/C/run_1/v2",
+  "tokens_in": 99002,
+  "tokens_out": 3143,
+  "tokens_total": 102145,
+  "gemini_calls": 4,
+  "cost_inr": 0.725232,
+  "wall_time_s": 29.773,
+  "repair_attempts": 2,
+  "repair_set_mismatches": 0,
+  "invalid_citations": 0,
+  "hint_usage": {
+    "enabled": false,
+    "hint_file": null,
+    "applied": false
+  },
+  "verifier_mode": "real",
+  "status": "PARITY",
+  "failure_details": null,
+  "warnings": [],
+  "unsupported_reasons": []
+}
