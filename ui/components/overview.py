@@ -16,6 +16,7 @@ def render(module: str, runs: list[dict], diffs: list[dict]) -> None:
 
     best = max(
         ((parity_percentage(r, module) or 0.0, r) for r in module_runs),
+        key=lambda t: t[0],
         default=(None, None),
     )
     overall = best[0] if best[0] is not None else None
