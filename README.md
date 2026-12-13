@@ -5,6 +5,7 @@ Verified AI modernization of legacy COBOL code. Team **Latent Space**, CODERED'2
 ParityGuard translates COBOL to Python, runs both versions on the same test inputs, repairs mismatches, and reports `VERIFIED` only if the result also holds on held-out records. Otherwise the module is flagged `UNVERIFIED` for human review.
 
 
+**Live Web App:** https://parityguard.onrender.com  
 **Demo video:** <demo link> (pre-recorded)
 
 ## What it does

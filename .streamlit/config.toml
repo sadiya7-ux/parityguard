@@ -3,13 +3,13 @@ base = "light"
 primaryColor = "#2563EB"
 backgroundColor = "#F8FAFC"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#172033"
+textColor = "#0F172A"
 borderColor = "#CBD5E1"
-chartCategoricalColors = ["#2563EB", "#059669", "#D97706", "#DC2626", "#7C3AED", "#0891B2"]
+chartCategoricalColors = ["#EF4444", "#F59E0B", "#10B981", "#2563EB", "#7C3AED", "#0891B2"]
 baseRadius = "medium"
 showWidgetBorder = true
 paddingTop = "1rem"
-paddingBottom = "1.5rem"
+paddingBottom = "2rem"
 
 [theme.sidebar]
 backgroundColor = "#0F172A"
@@ -18,3 +18,9 @@ textColor = "#F8FAFC"
 borderColor = "#334155"
 primaryColor = "#60A5FA"
 linkColor = "#93C5FD"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
