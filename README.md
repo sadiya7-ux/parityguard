@@ -4,6 +4,59 @@ Verified AI modernization of legacy COBOL code. Team **Latent Space**, CODERED'2
 
 ParityGuard translates COBOL to Python, runs both versions on the same test inputs, repairs mismatches, and reports `VERIFIED` only if the result also holds on held-out records. Otherwise the module is flagged `UNVERIFIED` for human review.
 
+
+**Demo video:** <demo link> (pre-recorded)
+
+## What it does
+COBOL-to-Python verification: an LLM proposes the translation, and a GnuCOBOL oracle decides whether it is correct, field by field.
+
+1. Extract business rules from a COBOL module, each linked to a COBOL line.
+2. Translate to Python using `Decimal`.
+3. Run the COBOL original and the Python on the same generated test records.
+4. Produce a typed, field-level diff (field, COBOL value, Python value).
+5. Repair from the diff, up to 3 attempts.
+6. Check on 200 held-out records the model never sees, then label the module **VERIFIED** or **UNVERIFIED**.
+
+Test records (500 per module: 300 repair, 200 held-out) are generated deterministically from the COBOL PIC clauses. The LLM never writes its own tests.
+
+## Quickstart
+```bash
+# Offline demo, no API key (dry run, not a real result)
+python3 run_eval.py --module CBACT04C --arm C
+
+# Real Gemini run (needs GEMINI_API_KEY in .env, never commit it)
+python3 run_eval.py --module CBACT04C --arm ALL --run 1 --live --max-calls 6
+
+# Tests
+python3 -m pytest -q
+
+# Reviewer dashboard
+python3 -m streamlit run ui/app.py
+
+# Docker (GnuCOBOL 3.2.0 inside; runs the offline demo, no key in the image)
+docker build -t parityguard -f docker/Dockerfile .
+docker run --rm parityguard
+```
+
+## Results (CBACT04C, 5 live runs per arm)
+Same model (`gemini-3.5-flash-lite`), same inputs, temperature 0.7, prompt version v2 for all three arms.
+
+| Arm | Description | VERIFIED | Held-out mismatches (of 200) | Median time | Median tokens | Median cost |
+|---|---|---|---|---|---|---|
+| A | naive single-shot | 0 of 5 | 112 to 128 | 8.9 s | 11,168 | ₹0.0785 |
+| B | single-shot, expert prompt | 0 of 5 | 2 (four runs), 37 (one run) | 9.1 s | 11,924 | ₹0.0916 |
+| C | ParityGuard loop | 5 of 5 | 0 | 36.5 s | 75,425 | ₹0.5381 |
+
+Source: `results/ai_layer/CBACT04C/summary.md`. C run 2 used 4 Gemini calls (one bounded retry after a transient error), the other C runs used 3. Calls used: 36 of the 120 budget.
+
+## Failed and excluded attempts (kept, not hidden)
+- B run 1, first attempt: API error (server disconnected); rerun succeeded. `results/ai_layer/CBACT04C/B/_failed_run_1_attempt1/`
+- C run 3, first attempt: extraction failure before repair; rerun succeeded. `results/ai_layer/CBACT04C/C/_failed_run_3_attempt1/`
+- A run 1 was first run on prompt v1 (`_old_prompt_v1_run_1`) and rerun on v2.
+- `data/results/_excluded/` holds dry-run smoke files and one older run that are not part of the comparison.
+
+## Prompts
+Frozen at git tag `prompts-v2-frozen`. v2 was revised after inspecting v1 failures on CBACT04C, then frozen before the 15 comparison runs. Held-out records are never shown to the model.
 ## Team
 - Sadiya: pipeline, Docker, integration
 - Tanu Shree: GnuCOBOL runner, typed diff, seeded-fault tests
@@ -160,7 +213,7 @@ COBOL sources come from AWS CardDemo (Apache-2.0).
 - **`verifier_mode`**: `"real"` when verified against `cobol/verify.py` (`PARITY` is only granted in `"real"` mode); `"fixture"` when falling back to fixture reports (recorded as `UNVERIFIED`, never `PARITY`).
 
 ### Known Limitations
-- Shared ingestion (`cobc -E` copybook expansion, `analysis.json`, `io_contract.json`, `source_line_map`) is not yet built; `ai_layer/experiments.py` currently uses mock bundles from `tests/fixtures/mock_bundles.py`.
+- Live runs read the real COBOL sources in `cobol/`; mock bundles (`tests/fixtures/mock_bundles.py`) are not part of the live path.
 - Real GnuCOBOL verification (`cobol/verify.py`) currently supports only the 3 CardDemo modules (`CBACT04C`, `CBTRN02C`, `CBTRN03C`) and requires `cobc` on `PATH`.
 - MVP enforces `MAX_INPUT_TOKENS` via `BUDGET_STOP` without paragraph-level chunking.
 
