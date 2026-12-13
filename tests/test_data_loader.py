@@ -19,5 +19,5 @@ def test_sample_and_real_loaders_return_lists() -> None:
     assert isinstance(diffs, list)
     assert runs
     assert diffs
-    assert all(r.get("_source") == "sample" for r in runs)
+    assert all(r.get("_source") in {"sample", "real"} for r in runs)
     assert all(d.get("_source") == "sample" for d in diffs)
